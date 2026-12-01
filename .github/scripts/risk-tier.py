@@ -70,6 +70,7 @@ Only the Python standard library (3.11 or later, for tomllib) is used.
 import argparse
 import hashlib
 import io
+import itertools
 import json
 import os
 import re
@@ -797,8 +798,20 @@ class GitHub:
         self.repository = repository
         self.api_url = api_url.rstrip("/")
 
-    def request(self, method, path, data=None):
+    def api_location(self, path):
+        """The URL of a path in the repository, or of an absolute URL such as a Link header's next page. The URL must
+        stay on the API host and must not climb out of its path, so that the token is never sent anywhere else."""
         url = path if path.startswith("http") else f"{self.api_url}/repos/{self.repository}/{path}"
+        target = urllib.parse.urlsplit(url)
+        base = urllib.parse.urlsplit(self.api_url)
+        segments = urllib.parse.unquote(target.path).split("/")
+        if (target.scheme, target.netloc) != (base.scheme, base.netloc) or ".." in segments \
+                or not target.path.startswith(base.path.rstrip("/") + "/"):
+            raise ValueError(f"Refusing a GitHub API request outside {self.api_url}: {url}")
+        return url
+
+    def request(self, method, path, data=None):
+        url = self.api_location(path)
         request = urllib.request.Request(url, method=method, data=None if data is None else json.dumps(data).encode())
         request.add_header("Accept", "application/vnd.github+json")
         request.add_header("X-GitHub-Api-Version", "2022-11-28")
@@ -1180,6 +1193,87 @@ def run_issue(args):
     return 0
 
 
+def has_type_label(issue):
+    return any(label["name"].startswith("type: ") for label in issue.get("labels", []))
+
+
+def backfill_cursor(issue):
+    """Where an issue sits in the newest-first listing: its creation time, then its number for issues created in the
+    same second. An issue transferred in keeps its creation time, so its number says nothing about its place."""
+    return issue["created_at"], issue["number"]
+
+
+def parse_backfill_cursor(text):
+    created, _, number = (text or "").rpartition(",")
+    try:
+        # The same UTC form GitHub uses for created_at, so the cursor compares with the listed issues.
+        time.strptime(created, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        created = None
+    if not created or not number.isdigit():
+        raise ValueError(f"--after must look like 2024-05-01T10:00:00Z,123, not {text!r}")
+    return created, int(number)
+
+
+def untyped_open_issues(github, rules, after=None):
+    """Open issues, newest first, that have no type: label and were not opened by a bot; with ``after`` (a cursor from
+    backfill_cursor), only issues listed after it, so a run can start where the previous one stopped. Pages are
+    fetched as they are needed. GitHub does not say how it orders issues created in the same second, so each such
+    group is put in descending number order, the order the cursor assumes, even when it spans two pages."""
+    def listed():
+        url = "issues?state=open&sort=created&direction=desc&per_page=100"
+        while url:
+            page, link = github.request("GET", url)
+            yield from page
+            match = re.search(r'<([^>]+)>;\s*rel="next"', link)
+            url = match.group(1) if match else None
+
+    for _, group in itertools.groupby(listed(), key=lambda issue: issue["created_at"]):
+        for issue in sorted(group, key=lambda issue: issue["number"], reverse=True):
+            if after is not None and backfill_cursor(issue) >= after:
+                continue
+            if issue.get("pull_request") or bot_author(issue.get("user") or {}, rules) or has_type_label(issue):
+                continue
+            yield issue
+
+
+def run_backfill(args):
+    """Sets the type: label of open issues that have none, newest first, at most --limit of them, starting after
+    --after when given. Only the type is asked: the safety check and the lead maintainers' assignment stay with newly
+    opened issues. The summary names the --after that continues past the last issue this run looked at."""
+    rules = load_rules(args.rules, args.repository_rules)
+    github = GitHub(os.environ.get("GITHUB_TOKEN"), os.environ["GITHUB_REPOSITORY"],
+                    os.environ.get("GITHUB_API_URL", "https://api.github.com"))
+    api_key = os.environ.get("TYPESAFE_API_KEY")
+    lines = [f"## Issue type backfill{' (dry run)' if args.dry_run else ''}", ""]
+    counts, last = {}, None
+    after = parse_backfill_cursor(args.after) if args.after else None
+    for issue in itertools.islice(untyped_open_issues(github, rules, after), args.limit):
+        number = issue["number"]
+        last = backfill_cursor(issue)
+        result = classify_issue(issue, github.events(number), rules, api_key, False)
+        warnings = []
+        if not args.dry_run and result["wanted"]:
+            # Someone may have labelled or closed the issue since the list was read: read it again before writing.
+            current, _ = github.request("GET", f"issues/{number}")
+            if (current or {}).get("state") != "open" or has_type_label(current or {}):
+                lines.append(f"- #{number}: skipped, closed or typed meanwhile")
+                continue
+            labels = {label["name"] for label in current.get("labels", [])}
+            warnings = sync_labels(github, number, labels, result["wanted"], result["managed"])
+        counts[result["type"] or "none"] = counts.get(result["type"] or "none", 0) + 1
+        lines.append(f"- #{number}: {result['type'] or 'no type: label set'}"
+                     + "".join(f" ({warning})" for warning in warnings))
+    lines[1:1] = ["Types: " + (", ".join(f"{name} {count}" for name, count in sorted(counts.items())) or "none"),
+                  "", f"Next run: --after {last[0]},{last[1]}" if last is not None else "No more untyped open issues.", ""]
+    text = "\n".join(lines)
+    print(text)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary_file:
+            summary_file.write(text + "\n")
+    return 0
+
+
 CODEOWNERS_PATHS = (".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS")
 # Review states that count, the last one of each reviewer wins. A dismissed review counts as none.
 REVIEW_STATES = ("APPROVED", "CHANGES_REQUESTED", "DISMISSED")
@@ -1415,8 +1509,14 @@ def main(argv=None):
     issue = sub.add_parser("issue", help="label the issue of the current GitHub Actions event with its type, and assign "
                                          "the lead maintainers to a safe issue from someone outside the maintainers")
     issue.add_argument("--dry-run", action="store_true", help="compute and report, without changing the issue")
+    backfill = sub.add_parser("backfill", help="label the type of open issues that have no type: label, newest first")
+    backfill.add_argument("--limit", type=int, default=50, help="issues to classify in this run, default 50")
+    backfill.add_argument("--after", help="continue past this issue in the newest-first listing, as the previous run's "
+                                           "summary gives it: <created_at>,<number>")
+    backfill.add_argument("--dry-run", action="store_true", help="compute and report, without changing labels")
     args = parser.parse_args(argv)
-    return {"event": run_event, "replay": run_replay, "review": run_review, "issue": run_issue}[args.command](args)
+    return {"event": run_event, "replay": run_replay, "review": run_review, "issue": run_issue,
+            "backfill": run_backfill}[args.command](args)
 
 
 if __name__ == "__main__":
