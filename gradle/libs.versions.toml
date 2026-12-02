@@ -1,5 +1,5 @@
 [versions]
-micronaut = "5.2.22"
+micronaut = "5.2.27"
 managed-google-auth-library-oauth2http = "1.57.0"
 managed-google-functions-framework-api = "2.0.2"
 managed-google-function-invoker = "2.0.2"
@@ -28,13 +28,13 @@ micronaut-logging = "2.1.0"
 micronaut-reactor = "4.3.0"
 micronaut-rxjava3 = "4.1.0"
 micronaut-serde = "3.2.6"
-micronaut-servlet = "6.2.2"
+micronaut-servlet = "6.2.3"
 micronaut-tracing = "8.3.0"
 micronaut-discovery = "5.2.0"
 micronaut-validation = "5.2.1"
 
 # Micronaut
-micronaut-gradle-plugin = "5.0.2"
+micronaut-gradle-plugin = "5.1.0"
 
 [libraries]
 # Core
