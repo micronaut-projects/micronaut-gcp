@@ -251,6 +251,68 @@ class PubSubReloadTest {
         }
         """;
 
+    /**
+     * A subclass of the default subscriber factory, written before development mode, which creates and tracks its
+     * subscribers itself, and counts them: the removal it inherits does not find them.
+     */
+    private static final String SUBCLASSED_SUBSCRIBER_FACTORY = """
+        package example;
+
+        import com.google.api.gax.core.CredentialsProvider;
+        import com.google.api.gax.rpc.TransportChannelProvider;
+        import com.google.cloud.pubsub.v1.Subscriber;
+        import io.micronaut.context.BeanContext;
+        import io.micronaut.context.annotation.Replaces;
+        import io.micronaut.gcp.Modules;
+        import io.micronaut.gcp.pubsub.bind.DefaultSubscriberFactory;
+        import io.micronaut.gcp.pubsub.bind.SubscriberFactoryConfig;
+        import jakarta.annotation.PreDestroy;
+        import jakarta.inject.Named;
+        import jakarta.inject.Singleton;
+
+        import java.util.List;
+        import java.util.concurrent.CopyOnWriteArrayList;
+        import java.util.concurrent.atomic.AtomicInteger;
+
+        @Singleton
+        @Replaces(DefaultSubscriberFactory.class)
+        public class CreatingSubscriberFactory extends DefaultSubscriberFactory {
+            public static final AtomicInteger CREATED = new AtomicInteger();
+            private final List<Subscriber> subscribers = new CopyOnWriteArrayList<>();
+            private final TransportChannelProvider channelProvider;
+            private final CredentialsProvider credentialsProvider;
+
+            public CreatingSubscriberFactory(@Named(Modules.PUBSUB) TransportChannelProvider channelProvider,
+                                             @Named(Modules.PUBSUB) CredentialsProvider credentialsProvider,
+                                             BeanContext beanContext) {
+                super(channelProvider, credentialsProvider, beanContext);
+                this.channelProvider = channelProvider;
+                this.credentialsProvider = credentialsProvider;
+            }
+
+            @Override
+            public Subscriber createSubscriber(SubscriberFactoryConfig config) {
+                Subscriber subscriber = Subscriber.newBuilder(config.getSubscriptionName(), config.getReceiver())
+                    .setChannelProvider(channelProvider)
+                    .setCredentialsProvider(credentialsProvider)
+                    .build();
+                subscribers.add(subscriber);
+                CREATED.incrementAndGet();
+                subscriber.startAsync().awaitRunning();
+                return subscriber;
+            }
+
+            @PreDestroy
+            @Override
+            public void close() throws Exception {
+                for (Subscriber subscriber : subscribers) {
+                    subscriber.stopAsync().awaitTerminated();
+                }
+                super.close();
+            }
+        }
+        """;
+
     private static final String TRACED_INTERCEPTOR = """
         package example;
 
@@ -456,21 +518,26 @@ class PubSubReloadTest {
 
     @Test
     void aSubscriberFactoryThatCannotRemoveSubscribersKeepsThemUntilARestart() throws Exception {
-        keepsTheSubscribersOfAFactoryThatCannotRemoveThem("custom-factory", false);
+        keepsTheSubscribersOfAFactoryThatCannotRemoveThem("custom-factory", CREATING_SUBSCRIBER_FACTORY.formatted(""), false);
     }
 
     @Test
     void aProxiedSubscriberFactoryThatCannotRemoveSubscribersKeepsThemUntilARestart() throws Exception {
-        keepsTheSubscribersOfAFactoryThatCannotRemoveThem("proxied-factory", true);
+        keepsTheSubscribersOfAFactoryThatCannotRemoveThem("proxied-factory", CREATING_SUBSCRIBER_FACTORY.formatted("@Traced"), true);
     }
 
-    private void keepsTheSubscribersOfAFactoryThatCannotRemoveThem(String name, boolean proxied) throws Exception {
+    @Test
+    void aSubclassOfTheDefaultSubscriberFactoryThatCreatesItsOwnSubscribersKeepsThemUntilARestart() throws Exception {
+        keepsTheSubscribersOfAFactoryThatCannotRemoveThem("subclassed-factory", SUBCLASSED_SUBSCRIBER_FACTORY, false);
+    }
+
+    private void keepsTheSubscribersOfAFactoryThatCannotRemoveThem(String name, String factory, boolean proxied) throws Exception {
         PubSubEmulator.Names names = emulator.create(name);
         try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
             properties(harness);
             harness.source("example.Listener", LISTENER.formatted(names.subscription(), "first"));
             harness.source("example.Client", CLIENT.formatted(names.topic()));
-            harness.source("example.CreatingSubscriberFactory", CREATING_SUBSCRIBER_FACTORY.formatted(proxied ? "@Traced" : ""));
+            harness.source("example.CreatingSubscriberFactory", factory);
             if (proxied) {
                 harness.source("example.Traced", TRACED);
                 harness.source("example.TracedInterceptor", TRACED_INTERCEPTOR);

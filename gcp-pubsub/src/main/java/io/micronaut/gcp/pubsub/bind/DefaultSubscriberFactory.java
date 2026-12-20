@@ -118,9 +118,17 @@ public class DefaultSubscriberFactory implements SubscriberFactory, AutoCloseabl
         logger.debug("Subscriber for {} was removed.", subscriptionName);
     }
 
+    /**
+     * {@code true} for this class only: a subclass may create its subscribers in a way of its own, which
+     * {@link #removeSubscriber(ProjectSubscriptionName)} would not find, and declares that it removes them by
+     * overriding this method.
+     *
+     * @return Whether the subscribers are removed
+     * @since 6.3.0
+     */
     @Override
     public boolean supportsSubscriberRemoval() {
-        return true;
+        return getClass() == DefaultSubscriberFactory.class;
     }
 
     @PreDestroy

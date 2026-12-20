@@ -19,4 +19,13 @@ class DefaultSubscriberFactoryRemovalSpec extends Specification {
         noExceptionThrown()
         factory.supportsSubscriberRemoval()
     }
+
+    void "a subclass, which may create its subscribers in a way of its own, does not inherit the declaration"() {
+        given:
+        DefaultSubscriberFactory subclass = new DefaultSubscriberFactory(Mock(TransportChannelProvider), Mock(CredentialsProvider), Mock(BeanContext)) {
+        }
+
+        expect:
+        !subclass.supportsSubscriberRemoval()
+    }
 }
