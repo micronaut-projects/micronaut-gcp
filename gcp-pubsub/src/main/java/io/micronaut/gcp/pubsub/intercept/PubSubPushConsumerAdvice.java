@@ -102,7 +102,7 @@ final class PubSubPushConsumerAdvice extends AbstractPubSubConsumerMethodProcess
 
     @Override
     boolean canRemoveSubscribers() {
-        return implementsRemoval(subscriberHandler, PushSubscriberHandler.class);
+        return subscriberHandler.supportsSubscriberRemoval();
     }
 
     @Override

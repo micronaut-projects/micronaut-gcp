@@ -118,6 +118,11 @@ public class DefaultSubscriberFactory implements SubscriberFactory, AutoCloseabl
         logger.debug("Subscriber for {} was removed.", subscriptionName);
     }
 
+    @Override
+    public boolean supportsSubscriberRemoval() {
+        return true;
+    }
+
     @PreDestroy
     @Override
     public void close() throws Exception {

@@ -89,6 +89,11 @@ final class DefaultPushSubscriberHandler implements PushSubscriberHandler {
         receivers.remove(projectSubscriptionName);
     }
 
+    @Override
+    public boolean supportsSubscriberRemoval() {
+        return true;
+    }
+
     private enum AckReply {
         ACK,
         NACK

@@ -33,6 +33,7 @@ import io.micronaut.dev.tck.ReloadHarness;
 import io.micronaut.dev.tck.ReloadTck;
 import io.micronaut.gcp.Modules;
 import io.micronaut.gcp.pubsub.bind.DefaultSubscriberFactory;
+import io.micronaut.gcp.pubsub.bind.SubscriberFactory;
 import io.micronaut.gcp.pubsub.serdes.PubSubMessageSerDes;
 import io.micronaut.gcp.pubsub.serdes.PubSubMessageSerDesRegistry;
 import io.micronaut.inject.qualifiers.Qualifiers;
@@ -54,10 +55,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -169,7 +172,7 @@ class PubSubReloadTest {
 
     /**
      * A subscriber factory of the application, written before development mode, which implements only
-     * {@code createSubscriber}.
+     * {@code createSubscriber}, and counts the subscribers it creates. The argument is an annotation of the class, if any.
      */
     private static final String CREATING_SUBSCRIBER_FACTORY = """
         package example;
@@ -189,10 +192,13 @@ class PubSubReloadTest {
 
         import java.util.List;
         import java.util.concurrent.CopyOnWriteArrayList;
+        import java.util.concurrent.atomic.AtomicInteger;
 
+        %s
         @Singleton
         @Replaces(DefaultSubscriberFactory.class)
         public class CreatingSubscriberFactory implements SubscriberFactory {
+            public static final AtomicInteger CREATED = new AtomicInteger();
             private final List<Subscriber> subscribers = new CopyOnWriteArrayList<>();
             private final TransportChannelProvider channelProvider;
             private final CredentialsProvider credentialsProvider;
@@ -210,6 +216,7 @@ class PubSubReloadTest {
                     .setCredentialsProvider(credentialsProvider)
                     .build();
                 subscribers.add(subscriber);
+                CREATED.incrementAndGet();
                 subscriber.startAsync().awaitRunning();
                 return subscriber;
             }
@@ -219,6 +226,45 @@ class PubSubReloadTest {
                 for (Subscriber subscriber : subscribers) {
                     subscriber.stopAsync().awaitTerminated();
                 }
+            }
+        }
+        """;
+
+    /**
+     * An around advice, which a class it annotates gets a proxy for: the proxy declares the methods of the class,
+     * including those it inherits, and forwards them.
+     */
+    private static final String TRACED = """
+        package example;
+
+        import io.micronaut.aop.Around;
+
+        import java.lang.annotation.ElementType;
+        import java.lang.annotation.Retention;
+        import java.lang.annotation.RetentionPolicy;
+        import java.lang.annotation.Target;
+
+        @Around
+        @Retention(RetentionPolicy.RUNTIME)
+        @Target({ElementType.TYPE, ElementType.METHOD})
+        public @interface Traced {
+        }
+        """;
+
+    private static final String TRACED_INTERCEPTOR = """
+        package example;
+
+        import io.micronaut.aop.InterceptorBean;
+        import io.micronaut.aop.MethodInterceptor;
+        import io.micronaut.aop.MethodInvocationContext;
+        import jakarta.inject.Singleton;
+
+        @Singleton
+        @InterceptorBean(Traced.class)
+        public class TracedInterceptor implements MethodInterceptor<Object, Object> {
+            @Override
+            public Object intercept(MethodInvocationContext<Object, Object> context) {
+                return context.proceed();
             }
         }
         """;
@@ -410,13 +456,31 @@ class PubSubReloadTest {
 
     @Test
     void aSubscriberFactoryThatCannotRemoveSubscribersKeepsThemUntilARestart() throws Exception {
-        PubSubEmulator.Names names = emulator.create("custom-factory");
+        keepsTheSubscribersOfAFactoryThatCannotRemoveThem("custom-factory", false);
+    }
+
+    @Test
+    void aProxiedSubscriberFactoryThatCannotRemoveSubscribersKeepsThemUntilARestart() throws Exception {
+        keepsTheSubscribersOfAFactoryThatCannotRemoveThem("proxied-factory", true);
+    }
+
+    private void keepsTheSubscribersOfAFactoryThatCannotRemoveThem(String name, boolean proxied) throws Exception {
+        PubSubEmulator.Names names = emulator.create(name);
         try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
             properties(harness);
             harness.source("example.Listener", LISTENER.formatted(names.subscription(), "first"));
             harness.source("example.Client", CLIENT.formatted(names.topic()));
-            harness.source("example.CreatingSubscriberFactory", CREATING_SUBSCRIBER_FACTORY);
+            harness.source("example.CreatingSubscriberFactory", CREATING_SUBSCRIBER_FACTORY.formatted(proxied ? "@Traced" : ""));
+            if (proxied) {
+                harness.source("example.Traced", TRACED);
+                harness.source("example.TracedInterceptor", TRACED_INTERCEPTOR);
+            }
             harness.start();
+            if (proxied) {
+                Class<?> factoryType = harness.context().getBean(SubscriberFactory.class).getClass();
+                assertNotEquals(SubscriberFactory.class, factoryType.getMethod("removeSubscriber", ProjectSubscriptionName.class).getDeclaringClass(),
+                    "the proxy declares the removal, which it forwards to the default of the factory, which removes nothing");
+            }
             send(harness.context(), "one");
             awaitTrue("the listener receives", () -> received(harness.context()).contains("first one"));
             Object listener = listener(harness.context());
@@ -428,9 +492,16 @@ class PubSubReloadTest {
             assertSame(listener, listener(harness.context()), "the listener is kept, with its subscriber");
             send(harness.context(), "two");
             awaitTrue("the kept listener receives", () -> received(harness.context()).contains("first two"));
-            Thread.sleep(1000);
-            assertEquals(List.of("first one", "first two"), received(harness.context()), "one subscriber received each message once");
+            assertEquals(1, created(harness.context()), "the factory created one subscriber, which is kept: no second one competes for the messages");
+            assertEquals(List.of("first one", "first two"), received(harness.context()), "the subscriber received each message once");
         }
+    }
+
+    /**
+     * How many subscribers the subscriber factory of the application created.
+     */
+    private static int created(ApplicationContext context) throws ReflectiveOperationException {
+        return ((AtomicInteger) type(context, "example.CreatingSubscriberFactory").getField("CREATED").get(null)).get();
     }
 
     @Test
@@ -440,7 +511,7 @@ class PubSubReloadTest {
             properties(harness);
             harness.source("example.SerDesFactory", SERDES_FACTORY);
             harness.source("example.TaggedClient", TAGGED_CLIENT.formatted(names.topic()));
-            harness.source("example.CreatingSubscriberFactory", CREATING_SUBSCRIBER_FACTORY);
+            harness.source("example.CreatingSubscriberFactory", CREATING_SUBSCRIBER_FACTORY.formatted(""));
             harness.start();
             sendTagged(harness.context(), "one");
             assertEquals("built 1: data", serializeTagged(harness.context(), "data"));

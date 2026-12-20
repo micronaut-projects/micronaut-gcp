@@ -409,7 +409,7 @@ final class DevelopmentPubSubReloader implements BeanPreDestroyEventListener<Obj
      * listener beans the processors resolve.
      *
      * <p>Nothing is recreated when a consumer processor added subscribers it cannot remove, as with a subscriber factory
-     * or push handler of the application that keeps the default removal, which does nothing: the processor created again
+     * or push handler of the application that does not declare it supports the removal: the processor created again
      * would subscribe next to the subscriber still delivering to the replaced listener. The subscribers stay as they
      * are until the application restarts.</p>
      *

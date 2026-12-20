@@ -216,9 +216,11 @@ abstract class AbstractPubSubConsumerMethodProcessor<A extends Annotation> imple
     protected abstract void removeSubscriber(@NonNull ProjectSubscriptionName projectSubscriptionName);
 
     /**
-     * Whether {@link #removeSubscriber(ProjectSubscriptionName)} stops the subscribers this processor added. Development
-     * mode restarts the subscribers in place only then: a factory or handler of the application that keeps the default,
-     * which does nothing, would leave a subscriber delivering to the replaced listener next to the new one.
+     * Whether {@link #removeSubscriber(ProjectSubscriptionName)} stops the subscribers this processor added, as its
+     * factory or handler declares it does. Development mode restarts the subscribers in place only then: a factory or
+     * handler of the application that does not declare it removes them would leave a subscriber
+     * delivering to the replaced listener next to the new one. It is declared rather than found from the methods a
+     * class implements, which a proxy of the factory or handler implements whatever the target does.
      *
      * @return Whether the subscribers can be removed
      */
@@ -233,22 +235,6 @@ abstract class AbstractPubSubConsumerMethodProcessor<A extends Annotation> imple
      */
     final boolean keepsSubscribers() {
         return !subscriptions.isEmpty() && !canRemoveSubscribers();
-    }
-
-    /**
-     * Whether a factory or handler implements the removal of a subscriber, rather than inheriting the default of its
-     * interface, which does nothing. Called in development mode only.
-     *
-     * @param target The factory or handler
-     * @param declaring The interface that declares the default
-     * @return Whether it implements it
-     */
-    static boolean implementsRemoval(Object target, Class<?> declaring) {
-        try {
-            return target.getClass().getMethod("removeSubscriber", ProjectSubscriptionName.class).getDeclaringClass() != declaring;
-        } catch (NoSuchMethodException _) {
-            return false;
-        }
     }
 
     /**
