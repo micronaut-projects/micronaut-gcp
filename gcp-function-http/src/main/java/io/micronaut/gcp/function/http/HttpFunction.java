@@ -21,6 +21,7 @@ import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.ApplicationContextBuilder;
 import io.micronaut.context.env.Environment;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import io.micronaut.core.convert.ConversionService;
 import io.micronaut.core.type.Argument;
 import io.micronaut.function.executor.FunctionInitializer;
@@ -89,6 +90,7 @@ public class HttpFunction extends FunctionInitializer implements com.google.clou
     private final BodyBuilder bodyBuilder;
     private final Executor executor;
     private final MessageBodyHandlerRegistry messageBodyHandlerRegistry;
+    private @Nullable Thread shutdownHook;
 
     /**
      * Default constructor.
@@ -129,10 +131,27 @@ public class HttpFunction extends FunctionInitializer implements com.google.clou
             }
         };
 
-        Runtime.getRuntime().addShutdownHook(
-                new Thread(httpHandler::close)
-        );
+        shutdownHook = new Thread(httpHandler::close);
+        Runtime.getRuntime().addShutdownHook(shutdownHook);
         return httpHandler;
+    }
+
+    /**
+     * Closes the function and removes the shutdown hook it registered, which would otherwise keep the
+     * closed application context reachable until the JVM exits.
+     */
+    @Override
+    public void close() {
+        Thread hook = shutdownHook;
+        if (hook != null) {
+            shutdownHook = null;
+            try {
+                Runtime.getRuntime().removeShutdownHook(hook);
+            } catch (IllegalStateException e) {
+                // the JVM is shutting down: the hook runs anyway
+            }
+        }
+        super.close();
     }
 
     @Override
