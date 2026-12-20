@@ -27,7 +27,9 @@ import java.util.function.Supplier;
  * application. A gRPC channel keeps the stack trace of where it was built, and a class of the Pub/Sub client an
  * exception created as it is initialized: built on a stack of the application, they would keep the generation that
  * built them reachable for as long as they live. The thread also gives the threads they start the loader of the
- * Pub/Sub client as their context class loader, rather than that of the generation.
+ * Pub/Sub client as their context class loader, rather than that of the generation, and inherits no
+ * {@link InheritableThreadLocal} value of the caller, which the threads it starts would inherit in turn and hold for
+ * as long as they live.
  *
  * <p>It exists only in development mode, and holds nothing: its presence tells that development mode is on. Outside
  * development mode, what it would build is built on the calling thread, as before.</p>
@@ -51,13 +53,15 @@ public final class DevelopmentThreads {
     public <T> T outsideTheApplication(String what, Supplier<T> supplier) {
         AtomicReference<T> result = new AtomicReference<>();
         AtomicReference<Throwable> failure = new AtomicReference<>();
-        Thread thread = new Thread(() -> {
+        Runnable build = () -> {
             try {
                 result.set(supplier.get());
             } catch (Throwable e) {
                 failure.set(e);
             }
-        }, "pubsub-dev-" + what);
+        };
+        // inherits no thread local of the caller: a value may belong to the generation that calls
+        Thread thread = new Thread(null, build, "pubsub-dev-" + what, 0, false);
         thread.setContextClassLoader(DevelopmentThreads.class.getClassLoader());
         thread.setDaemon(true);
         thread.start();

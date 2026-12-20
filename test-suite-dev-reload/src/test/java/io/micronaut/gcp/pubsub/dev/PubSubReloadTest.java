@@ -15,12 +15,15 @@
  */
 package io.micronaut.gcp.pubsub.dev;
 
+import com.google.api.core.ApiService;
 import com.google.api.gax.core.CredentialsProvider;
 import com.google.api.gax.grpc.GrpcTransportChannel;
 import com.google.api.gax.rpc.FixedTransportChannelProvider;
 import com.google.api.gax.rpc.TransportChannelProvider;
 import com.google.cloud.pubsub.v1.Publisher;
 import com.google.cloud.pubsub.v1.PublisherInterface;
+import com.google.cloud.pubsub.v1.Subscriber;
+import com.google.pubsub.v1.ProjectSubscriptionName;
 import io.grpc.ManagedChannel;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.reload.ClassChange;
@@ -29,6 +32,9 @@ import io.micronaut.context.reload.ReloadStrategy;
 import io.micronaut.dev.tck.ReloadHarness;
 import io.micronaut.dev.tck.ReloadTck;
 import io.micronaut.gcp.Modules;
+import io.micronaut.gcp.pubsub.bind.DefaultSubscriberFactory;
+import io.micronaut.gcp.pubsub.serdes.PubSubMessageSerDes;
+import io.micronaut.gcp.pubsub.serdes.PubSubMessageSerDesRegistry;
 import io.micronaut.inject.qualifiers.Qualifiers;
 import io.micronaut.scheduling.TaskExecutors;
 import org.junit.jupiter.api.AfterAll;
@@ -36,6 +42,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -51,6 +58,7 @@ import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -102,6 +110,116 @@ class PubSubReloadTest {
         public interface Client {
             @Topic("%s")
             String send(byte[] data);
+        }
+        """;
+
+    /**
+     * A serializer a factory method produces, which tells how many times the method ran.
+     */
+    private static final String SERDES_FACTORY = """
+        package example;
+
+        import io.micronaut.context.annotation.Factory;
+        import io.micronaut.core.type.Argument;
+        import io.micronaut.gcp.pubsub.serdes.PubSubMessageSerDes;
+        import jakarta.inject.Singleton;
+
+        import java.nio.charset.StandardCharsets;
+        import java.util.concurrent.atomic.AtomicInteger;
+
+        @Factory
+        public class SerDesFactory {
+            private static final AtomicInteger BUILT = new AtomicInteger();
+
+            @Singleton
+            PubSubMessageSerDes tagged() {
+                int built = BUILT.incrementAndGet();
+                return new PubSubMessageSerDes() {
+                    @Override
+                    public Object deserialize(byte[] data, Argument<?> type) {
+                        return new String(data, StandardCharsets.UTF_8);
+                    }
+
+                    @Override
+                    public byte[] serialize(Object data) {
+                        return ("built " + built + ": " + data).getBytes(StandardCharsets.UTF_8);
+                    }
+
+                    @Override
+                    public String supportedType() {
+                        return "application/x-tagged";
+                    }
+                };
+            }
+        }
+        """;
+
+    private static final String TAGGED_CLIENT = """
+        package example;
+
+        import io.micronaut.gcp.pubsub.annotation.PubSubClient;
+        import io.micronaut.gcp.pubsub.annotation.Topic;
+
+        @PubSubClient
+        public interface TaggedClient {
+            @Topic(value = "%s", contentType = "application/x-tagged")
+            String send(String data);
+        }
+        """;
+
+    /**
+     * A subscriber factory of the application, written before development mode, which implements only
+     * {@code createSubscriber}.
+     */
+    private static final String CREATING_SUBSCRIBER_FACTORY = """
+        package example;
+
+        import com.google.api.gax.core.CredentialsProvider;
+        import com.google.api.gax.rpc.TransportChannelProvider;
+        import com.google.cloud.pubsub.v1.Subscriber;
+        import com.google.cloud.pubsub.v1.SubscriberInterface;
+        import io.micronaut.context.annotation.Replaces;
+        import io.micronaut.gcp.Modules;
+        import io.micronaut.gcp.pubsub.bind.DefaultSubscriberFactory;
+        import io.micronaut.gcp.pubsub.bind.SubscriberFactory;
+        import io.micronaut.gcp.pubsub.bind.SubscriberFactoryConfig;
+        import jakarta.annotation.PreDestroy;
+        import jakarta.inject.Named;
+        import jakarta.inject.Singleton;
+
+        import java.util.List;
+        import java.util.concurrent.CopyOnWriteArrayList;
+
+        @Singleton
+        @Replaces(DefaultSubscriberFactory.class)
+        public class CreatingSubscriberFactory implements SubscriberFactory {
+            private final List<Subscriber> subscribers = new CopyOnWriteArrayList<>();
+            private final TransportChannelProvider channelProvider;
+            private final CredentialsProvider credentialsProvider;
+
+            public CreatingSubscriberFactory(@Named(Modules.PUBSUB) TransportChannelProvider channelProvider,
+                                             @Named(Modules.PUBSUB) CredentialsProvider credentialsProvider) {
+                this.channelProvider = channelProvider;
+                this.credentialsProvider = credentialsProvider;
+            }
+
+            @Override
+            public SubscriberInterface createSubscriber(SubscriberFactoryConfig config) {
+                Subscriber subscriber = Subscriber.newBuilder(config.getSubscriptionName(), config.getReceiver())
+                    .setChannelProvider(channelProvider)
+                    .setCredentialsProvider(credentialsProvider)
+                    .build();
+                subscribers.add(subscriber);
+                subscriber.startAsync().awaitRunning();
+                return subscriber;
+            }
+
+            @PreDestroy
+            void close() {
+                for (Subscriber subscriber : subscribers) {
+                    subscriber.stopAsync().awaitTerminated();
+                }
+            }
         }
         """;
 
@@ -247,10 +365,14 @@ class PubSubReloadTest {
             Object listener = listener(harness.context());
             TransportChannelProvider channelProvider = harness.context().getBean(TransportChannelProvider.class, Qualifiers.byName(Modules.PUBSUB));
             List<PublisherInterface> publishers = publishers(harness.context().getBean(type(harness.context(), RETAINED_PUBLISHERS)));
+            Subscriber subscriber = subscriber(harness.context(), names.subscription());
 
             changedInPlace(harness, "example.Listener");
 
             assertEquals(1, harness.generation(), "the application did not restart");
+            // two subscribers of one subscription would share its messages: the original one is gone by now
+            assertEquals(ApiService.State.TERMINATED, subscriber.state(), "the original subscriber has terminated");
+            assertNotSame(subscriber, subscriber(harness.context(), names.subscription()), "a new subscriber replaces it");
             assertNotSame(listener, listener(harness.context()), "the listener bean is recreated");
             assertSame(channelProvider, harness.context().getBean(TransportChannelProvider.class, Qualifiers.byName(Modules.PUBSUB)));
             send(harness.context(), "two");
@@ -261,6 +383,74 @@ class PubSubReloadTest {
             assertEquals(List.of("first one"), received(listener), "the replaced listener received nothing more");
             assertEquals(publishers, publishers(harness.context().getBean(type(harness.context(), RETAINED_PUBLISHERS))),
                 "a listener change leaves the publishers");
+        }
+    }
+
+    @Test
+    void aSerializerFactoryChangedInPlaceBuildsTheSerializerAgain() throws Exception {
+        PubSubEmulator.Names names = emulator.create("serializer");
+        try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
+            properties(harness);
+            harness.source("example.Listener", LISTENER.formatted(names.subscription(), "first"));
+            harness.source("example.SerDesFactory", SERDES_FACTORY);
+            harness.source("example.TaggedClient", TAGGED_CLIENT.formatted(names.topic()));
+            harness.start();
+            sendTagged(harness.context(), "one");
+            awaitTrue("the listener receives", () -> received(harness.context()).contains("first built 1: one"));
+
+            // the factory method changed: the singleton it produced is built again, and the registry holds the new one
+            changedInPlace(harness, "example.SerDesFactory");
+
+            assertEquals(1, harness.generation(), "the application did not restart");
+            sendTagged(harness.context(), "two");
+            awaitTrue("the next message is serialized by what the factory built again",
+                () -> received(harness.context()).contains("first built 2: two"));
+        }
+    }
+
+    @Test
+    void aSubscriberFactoryThatCannotRemoveSubscribersKeepsThemUntilARestart() throws Exception {
+        PubSubEmulator.Names names = emulator.create("custom-factory");
+        try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
+            properties(harness);
+            harness.source("example.Listener", LISTENER.formatted(names.subscription(), "first"));
+            harness.source("example.Client", CLIENT.formatted(names.topic()));
+            harness.source("example.CreatingSubscriberFactory", CREATING_SUBSCRIBER_FACTORY);
+            harness.start();
+            send(harness.context(), "one");
+            awaitTrue("the listener receives", () -> received(harness.context()).contains("first one"));
+            Object listener = listener(harness.context());
+
+            changedInPlace(harness, "example.Listener");
+
+            // recreating the listener would leave the subscriber the factory cannot remove delivering to the old one
+            assertEquals(1, harness.generation(), "the application did not restart");
+            assertSame(listener, listener(harness.context()), "the listener is kept, with its subscriber");
+            send(harness.context(), "two");
+            awaitTrue("the kept listener receives", () -> received(harness.context()).contains("first two"));
+            Thread.sleep(1000);
+            assertEquals(List.of("first one", "first two"), received(harness.context()), "one subscriber received each message once");
+        }
+    }
+
+    @Test
+    void aSubscriberFactoryThatAddedNoSubscriberDoesNotKeepTheSerializers() throws Exception {
+        PubSubEmulator.Names names = emulator.create("publisher-only");
+        try (ReloadHarness harness = ReloadHarness.inDirectory(project)) {
+            properties(harness);
+            harness.source("example.SerDesFactory", SERDES_FACTORY);
+            harness.source("example.TaggedClient", TAGGED_CLIENT.formatted(names.topic()));
+            harness.source("example.CreatingSubscriberFactory", CREATING_SUBSCRIBER_FACTORY);
+            harness.start();
+            sendTagged(harness.context(), "one");
+            assertEquals("built 1: data", serializeTagged(harness.context(), "data"));
+
+            // no listener: the factory that cannot remove a subscriber added none, so none is left behind
+            changedInPlace(harness, "example.SerDesFactory");
+
+            assertEquals(1, harness.generation(), "the application did not restart");
+            assertEquals("built 2: data", serializeTagged(harness.context(), "data"), "the registry holds what the factory built again");
+            sendTagged(harness.context(), "two");
         }
     }
 
@@ -297,6 +487,29 @@ class PubSubReloadTest {
         Class<?> clientType = type(context, "example.Client");
         Object client = context.getBean(clientType);
         clientType.getMethod("send", byte[].class).invoke(client, (Object) message.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String serializeTagged(ApplicationContext context, String data) {
+        PubSubMessageSerDes serDes = context.getBean(PubSubMessageSerDesRegistry.class).find("application/x-tagged").orElseThrow();
+        return new String(serDes.serialize(data), StandardCharsets.UTF_8);
+    }
+
+    private static void sendTagged(ApplicationContext context, String message) throws Exception {
+        Class<?> clientType = type(context, "example.TaggedClient");
+        clientType.getMethod("send", String.class).invoke(context.getBean(clientType), message);
+    }
+
+    /**
+     * The subscriber the default subscriber factory holds for a subscription.
+     */
+    @SuppressWarnings("unchecked")
+    private static Subscriber subscriber(ApplicationContext context, String subscription) throws Exception {
+        DefaultSubscriberFactory factory = context.getBean(DefaultSubscriberFactory.class);
+        Field subscribers = DefaultSubscriberFactory.class.getDeclaredField("subscribers");
+        subscribers.setAccessible(true);
+        Subscriber subscriber = ((Map<?, Subscriber>) subscribers.get(factory)).get(ProjectSubscriptionName.of(PubSubEmulator.PROJECT, subscription));
+        assertNotNull(subscriber, "a subscriber of " + subscription);
+        return subscriber;
     }
 
     @SuppressWarnings("unchecked")

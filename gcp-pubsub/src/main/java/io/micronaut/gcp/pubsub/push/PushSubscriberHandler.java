@@ -53,8 +53,9 @@ public interface PushSubscriberHandler {
 
     /**
      * Removes the {@link MessageReceiver} bound to the given subscription, if any, so that a receiver can be bound to it
-     * again. The default implementation does nothing. Development mode calls it to restart the subscribers; it may
-     * change or go in a later release.
+     * again. Development mode calls it to restart the subscribers in place, and only when a handler implements it: with
+     * the default, which does nothing, the subscribers stay as they are until the application restarts. It may change or
+     * go in a later release.
      *
      * @param projectSubscriptionName the subscription name
      * @since 6.3.0

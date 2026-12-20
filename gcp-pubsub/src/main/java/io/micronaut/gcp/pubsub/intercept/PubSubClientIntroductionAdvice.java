@@ -22,6 +22,7 @@ import com.google.pubsub.v1.ProjectTopicName;
 import com.google.pubsub.v1.PubsubMessage;
 import io.micronaut.aop.MethodInterceptor;
 import io.micronaut.aop.MethodInvocationContext;
+import io.micronaut.context.BeanProvider;
 import io.micronaut.core.annotation.AnnotationValue;
 import io.micronaut.core.async.publisher.Publishers;
 import io.micronaut.core.convert.ConversionService;
@@ -92,7 +93,7 @@ public class PubSubClientIntroductionAdvice implements MethodInterceptor<Object,
      * @param conversionService The conversion service
      * @param googleCloudConfiguration The Google Cloud configuration
      * @param pubSubConfigurationProperties The Pub/Sub configuration
-     * @deprecated Use {@link #PubSubClientIntroductionAdvice(PublisherFactory, PubSubMessageSerDesRegistry, ExecutorService, ConversionService, GoogleCloudConfiguration, PubSubConfigurationProperties, RetainedPublishers)}
+     * @deprecated Use {@link #PubSubClientIntroductionAdvice(PublisherFactory, PubSubMessageSerDesRegistry, ExecutorService, ConversionService, GoogleCloudConfiguration, PubSubConfigurationProperties, BeanProvider)}
      */
     @Deprecated(since = "6.3.0", forRemoval = true)
     public PubSubClientIntroductionAdvice(PublisherFactory publisherFactory,
@@ -112,7 +113,8 @@ public class PubSubClientIntroductionAdvice implements MethodInterceptor<Object,
      * @param googleCloudConfiguration The Google Cloud configuration
      * @param pubSubConfigurationProperties The Pub/Sub configuration
      * @param retainedPublishers The publishers retained across a restart, which exist in development mode only, and
-     * are used only with the {@link DefaultPublisherFactory}
+     * are resolved and used only with the {@link DefaultPublisherFactory}: another factory needs neither the channel nor
+     * the credentials they are built on
      * @since 6.3.0
      */
     @Inject
@@ -122,15 +124,18 @@ public class PubSubClientIntroductionAdvice implements MethodInterceptor<Object,
                                           ConversionService conversionService,
                                           GoogleCloudConfiguration googleCloudConfiguration,
                                           PubSubConfigurationProperties pubSubConfigurationProperties,
-                                          @Nullable RetainedPublishers retainedPublishers) {
+                                          @Nullable BeanProvider<RetainedPublishers> retainedPublishers) {
         this.publisherFactory = publisherFactory;
         this.executorService = executorService;
         this.serDesRegistry = serDesRegistry;
         this.conversionService = conversionService;
         this.googleCloudConfiguration = googleCloudConfiguration;
         this.pubSubConfigurationProperties = pubSubConfigurationProperties;
-        // a publisher of another factory may hold what the application gave it
-        this.retainedPublishers = publisherFactory.getClass() == DefaultPublisherFactory.class ? retainedPublishers : null;
+        // a publisher of another factory may hold what the application gave it, and the holder resolves the channel and
+        // the credentials of the default factory, which another factory may not need
+        this.retainedPublishers = publisherFactory.getClass() == DefaultPublisherFactory.class && retainedPublishers != null && retainedPublishers.isPresent()
+            ? retainedPublishers.get()
+            : null;
     }
 
     @Override

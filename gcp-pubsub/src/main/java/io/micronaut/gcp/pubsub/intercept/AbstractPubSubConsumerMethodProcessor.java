@@ -216,6 +216,42 @@ abstract class AbstractPubSubConsumerMethodProcessor<A extends Annotation> imple
     protected abstract void removeSubscriber(@NonNull ProjectSubscriptionName projectSubscriptionName);
 
     /**
+     * Whether {@link #removeSubscriber(ProjectSubscriptionName)} stops the subscribers this processor added. Development
+     * mode restarts the subscribers in place only then: a factory or handler of the application that keeps the default,
+     * which does nothing, would leave a subscriber delivering to the replaced listener next to the new one.
+     *
+     * @return Whether the subscribers can be removed
+     */
+    abstract boolean canRemoveSubscribers();
+
+    /**
+     * Whether recreating this processor would leave a subscriber behind: it added subscribers, and its factory or
+     * handler cannot remove them. A processor that added none can be recreated whatever its factory or handler.
+     * Called in development mode only.
+     *
+     * @return Whether the subscribers this processor added would be kept
+     */
+    final boolean keepsSubscribers() {
+        return !subscriptions.isEmpty() && !canRemoveSubscribers();
+    }
+
+    /**
+     * Whether a factory or handler implements the removal of a subscriber, rather than inheriting the default of its
+     * interface, which does nothing. Called in development mode only.
+     *
+     * @param target The factory or handler
+     * @param declaring The interface that declares the default
+     * @return Whether it implements it
+     */
+    static boolean implementsRemoval(Object target, Class<?> declaring) {
+        try {
+            return target.getClass().getMethod("removeSubscriber", ProjectSubscriptionName.class).getDeclaringClass() != declaring;
+        } catch (NoSuchMethodException e) {
+            return false;
+        }
+    }
+
+    /**
      *
      * @return whether shutdown has been initiated
      */

@@ -51,6 +51,7 @@ import org.slf4j.LoggerFactory;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -66,8 +67,9 @@ import java.util.stream.Stream;
  *     which stop and remove the subscribers they added as they are destroyed.</li>
  *     <li>A {@link PubSubMessageSerDes} or {@link PubSubArgumentBinder} definition, or a {@link PubSubClient},
  *     registered or removed, a class of one of them, of a registry, or of a factory that produces one, changed in
- *     place, or a class change applied in place that retires a classloader, recreates the serializer registry, the
- *     binder registry and the client advice, whose publisher state is cached by method. The beans that received them,
+ *     place, or a class change applied in place that retires a classloader, recreates the serializers and binders built
+ *     from what changed, then the serializer registry, the binder registry and the client advice, whose publisher
+ *     state is cached by method. The beans that received them,
  *     the clients and the consumer processors among them, are destroyed with them, as the dependency graph records, and
  *     the subscribers are restarted.</li>
  *     <li>A class change applied in place that touches none of these recreates nothing.</li>
@@ -93,7 +95,8 @@ import java.util.stream.Stream;
  * <p>A change that restarts the application is ignored: the new context subscribes again. A processor has no way
  * to remove the subscribers of one bean, so a change of one listener restarts all of them. Each bean is recreated
  * through {@link WatchableBeanContext#recreate(Object)}; a context that does not track bean dependencies recreates
- * nothing, and the subscribers stay as they are until a restart.</p>
+ * nothing, and the subscribers stay as they are until a restart. So does a context whose subscriber factory or push
+ * handler, one of the application, cannot remove a subscriber.</p>
  *
  * <p>The watches run after those of other modules. The reloader holds the context only, never a Pub/Sub bean: a bean
  * that received one is a dependent of it, which recreating it would destroy along with its watches.</p>
@@ -118,6 +121,12 @@ final class DevelopmentPubSubReloader implements BeanPreDestroyEventListener<Obj
      * The types of a class whose change makes the registries stale.
      */
     private static final List<Class<?>> REGISTERED_TYPES = List.of(PubSubMessageSerDes.class, PubSubMessageSerDesRegistry.class, PubSubArgumentBinder.class, PubSubBinderRegistry.class);
+
+    /**
+     * The beans the registries hold: a singleton of them, such as one a factory method produces, keeps what it was
+     * built as until it is recreated.
+     */
+    private static final List<Class<?>> REGISTERED_BEANS = List.of(PubSubMessageSerDes.class, PubSubArgumentBinder.class);
 
     /**
      * The stereotypes of a listener: {@link PubSubListener} on the class, a subscription on a method.
@@ -190,11 +199,19 @@ final class DevelopmentPubSubReloader implements BeanPreDestroyEventListener<Obj
             // every class of the application is stale: the listeners and the registries hold instances of them
             List<String> stale = new ArrayList<>();
             for (BeanRegistration<?> registration : beanContext.getActiveBeanRegistrations(LISTENERS)) {
-                if (change.isStaleDefinition(registration.getBeanDefinition()) || change.isStaleInstance(registration.bean())) {
+                if (isStale(change, registration)) {
                     stale.add(registration.getBeanDefinition().getBeanType().getName());
                 }
             }
-            restartSubscribers(true, stale, "a reload retired a classloader");
+            List<Object> staleBeans = new ArrayList<>();
+            for (Class<?> type : REGISTERED_BEANS) {
+                for (BeanRegistration<?> registration : beanContext.getActiveBeanRegistrations(type)) {
+                    if (isStale(change, registration)) {
+                        add(staleBeans, registration.bean());
+                    }
+                }
+            }
+            restartSubscribers(true, stale, staleBeans, "a reload retired a classloader");
             return;
         }
         boolean registries = false;
@@ -219,11 +236,26 @@ final class DevelopmentPubSubReloader implements BeanPreDestroyEventListener<Obj
                 registries = true;
             }
         }
+        // a serializer or binder built from a changed class, or by a changed factory method, is built again: the
+        // registries recreated with the singleton the context cached would hold what the old code built
+        List<Object> changedBeans = new ArrayList<>();
+        for (Class<?> type : REGISTERED_BEANS) {
+            for (BeanRegistration<?> registration : beanContext.getActiveBeanRegistrations(type)) {
+                if (change.affectsDefinition(registration.getBeanDefinition())) {
+                    add(changedBeans, registration.bean());
+                    registries = true;
+                }
+            }
+        }
         // a change that touches none of these needs nothing: a module that recreated a bean a consumer processor
         // received destroyed the processor with it, and the context created it again and subscribed again
         if (registries || !listeners.isEmpty()) {
-            restartSubscribers(registries, listeners, registries ? "a serializer, a binder or a Pub/Sub client changed" : listeners + " changed");
+            restartSubscribers(registries, listeners, changedBeans, registries ? "a serializer, a binder or a Pub/Sub client changed" : listeners + " changed");
         }
+    }
+
+    private static boolean isStale(ClassChangeEvent change, BeanRegistration<?> registration) {
+        return change.isStaleDefinition(registration.getBeanDefinition()) || change.isStaleInstance(registration.bean());
     }
 
     private static Class<?> load(String className, ClassLoader loader) {
@@ -353,14 +385,27 @@ final class DevelopmentPubSubReloader implements BeanPreDestroyEventListener<Obj
      * they subscribe again on top of the new beans. Nothing is created that was not created already, but for the
      * listener beans the processors resolve.
      *
+     * <p>Nothing is recreated when a consumer processor added subscribers it cannot remove, as with a subscriber factory
+     * or push handler of the application that keeps the default removal, which does nothing: the processor created again
+     * would subscribe next to the subscriber still delivering to the replaced listener. The subscribers stay as they
+     * are until the application restarts.</p>
+     *
      * @param registries Whether to recreate the serializer and binder registries and the client advice, and the beans
      * that received them
      * @param listeners The listener classes that changed, whose beans are recreated
+     * @param changedBeans The serializers and binders that changed, recreated before the registries that hold them
      * @param reason Why, for the log
      */
-    private void restartSubscribers(boolean registries, List<String> listeners, String reason) {
+    private void restartSubscribers(boolean registries, List<String> listeners, List<Object> changedBeans, String reason) {
         if (!(beanContext instanceof WatchableBeanContext context)) {
             return;
+        }
+        Collection<BeanRegistration<AbstractPubSubConsumerMethodProcessor>> processors = beanContext.getActiveBeanRegistrations(AbstractPubSubConsumerMethodProcessor.class);
+        for (BeanRegistration<AbstractPubSubConsumerMethodProcessor> registration : processors) {
+            if (registration.bean().keepsSubscribers()) {
+                LOG.info("The Pub/Sub subscribers are kept until the application restarts, as the subscriber factory or push handler cannot remove them: {}", reason);
+                return;
+            }
         }
         // taken first: recreating one destroys the beans that received it, as the graph records them. The listener
         // beans go first, as a processor subscribes again as soon as it is recreated, on the listener beans it finds
@@ -374,6 +419,9 @@ final class DevelopmentPubSubReloader implements BeanPreDestroyEventListener<Obj
                 }
             }
         }
+        for (Object bean : changedBeans) {
+            add(beans, bean);
+        }
         if (registries) {
             for (Class<?> type : REGISTRIES) {
                 for (BeanRegistration<?> registration : beanContext.getActiveBeanRegistrations(type)) {
@@ -381,7 +429,7 @@ final class DevelopmentPubSubReloader implements BeanPreDestroyEventListener<Obj
                 }
             }
         }
-        for (BeanRegistration<AbstractPubSubConsumerMethodProcessor> registration : beanContext.getActiveBeanRegistrations(AbstractPubSubConsumerMethodProcessor.class)) {
+        for (BeanRegistration<AbstractPubSubConsumerMethodProcessor> registration : processors) {
             add(beans, registration.bean());
         }
         if (beans.isEmpty()) {
@@ -427,7 +475,7 @@ final class DevelopmentPubSubReloader implements BeanPreDestroyEventListener<Obj
         @Override
         public void onChange(BeanDefinitionChange<Object> change) {
             if (!ignored(change)) {
-                restartSubscribers(false, names(change), "listener definitions changed");
+                restartSubscribers(false, names(change), List.of(), "listener definitions changed");
             }
         }
 
@@ -507,7 +555,7 @@ final class DevelopmentPubSubReloader implements BeanPreDestroyEventListener<Obj
         @Override
         public void onChange(BeanDefinitionChange<Object> change) {
             if (!ignored(change)) {
-                restartSubscribers(true, List.of(), names(change) + " registered or removed");
+                restartSubscribers(true, List.of(), List.of(), names(change) + " registered or removed");
             }
         }
 

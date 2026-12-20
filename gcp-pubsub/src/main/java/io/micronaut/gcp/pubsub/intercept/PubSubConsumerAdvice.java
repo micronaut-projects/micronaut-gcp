@@ -96,4 +96,9 @@ final class PubSubConsumerAdvice extends AbstractPubSubConsumerMethodProcessor<S
     protected void removeSubscriber(ProjectSubscriptionName projectSubscriptionName) {
         subscriberFactory.removeSubscriber(projectSubscriptionName);
     }
+
+    @Override
+    boolean canRemoveSubscribers() {
+        return implementsRemoval(subscriberFactory, SubscriberFactory.class);
+    }
 }
