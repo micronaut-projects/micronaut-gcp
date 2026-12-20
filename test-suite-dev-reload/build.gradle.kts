@@ -1,9 +1,15 @@
 plugins {
     id("io.micronaut.build.internal.java-base")
+    jacoco
 }
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // the code coverage of micronaut-gcp-pubsub, which the root project aggregates: only the classes of the library,
+    // as the application the reload harness compiles and changes at runtime is left as it is
+    extensions.configure<JacocoTaskExtension> {
+        includes = listOf("io.micronaut.gcp.*")
+    }
 }
 
 dependencies {

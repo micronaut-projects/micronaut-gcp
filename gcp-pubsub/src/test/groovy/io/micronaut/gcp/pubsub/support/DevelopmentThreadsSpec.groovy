@@ -2,6 +2,7 @@ package io.micronaut.gcp.pubsub.support
 
 import spock.lang.Specification
 
+import java.util.concurrent.CompletionException
 import java.util.concurrent.atomic.AtomicReference
 import java.util.function.Supplier
 
@@ -28,5 +29,58 @@ class DevelopmentThreadsSpec extends Specification {
 
         cleanup:
         generationOwned.remove()
+    }
+
+    void "a failure of what is built is thrown to the caller as it is"() {
+        when:
+        new DevelopmentThreads().outsideTheApplication("test", { throw failure } as Supplier<Object>)
+
+        then:
+        Throwable thrown = thrown(Throwable)
+        thrown.is(failure)
+
+        where:
+        failure << [new IllegalArgumentException("built badly"), new StackOverflowError(), new CompletionException(new IOException("joined"))]
+    }
+
+    void "a checked exception of what is built is thrown to the caller wrapped"() {
+        given: "not a closure coerced to the interface, whose proxy would wrap the exception itself"
+        IOException failure = new IOException("not there")
+        Supplier<Object> supplier = new Supplier<Object>() {
+            @Override
+            Object get() {
+                throw failure
+            }
+        }
+
+        when:
+        new DevelopmentThreads().outsideTheApplication("test", supplier)
+
+        then:
+        IllegalStateException thrown = thrown()
+        thrown.cause.is(failure)
+    }
+
+    void "the caller waits for what is built even when interrupted, and keeps its interrupt status"() {
+        given:
+        Thread.currentThread().interrupt()
+
+        when:
+        Object built = new DevelopmentThreads().outsideTheApplication("test", {
+            Thread.sleep(200)
+            return "built"
+        } as Supplier<Object>)
+
+        then:
+        built == "built"
+        Thread.interrupted()
+    }
+
+    void "a class that is not there is not initialized"() {
+        when:
+        new DevelopmentThreads().initialize("example.Missing", DevelopmentThreadsSpec.classLoader)
+
+        then:
+        noExceptionThrown()
     }
 }

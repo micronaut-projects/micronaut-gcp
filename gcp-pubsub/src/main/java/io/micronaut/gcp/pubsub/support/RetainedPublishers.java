@@ -112,7 +112,7 @@ public final class RetainedPublishers implements AutoCloseable {
             }
             try {
                 dependencies.getBean(ExecutorService.class, Qualifiers.byName(executor));
-            } catch (NoSuchBeanException e) {
+            } catch (NoSuchBeanException _) {
                 // the publisher that names it fails as it is created, as it does outside development mode
                 LOG.debug("No executor service named {} for the Pub/Sub publishers", executor);
             }
@@ -131,6 +131,7 @@ public final class RetainedPublishers implements AutoCloseable {
             if (closed) {
                 throw new IllegalStateException("The Pub/Sub publishers are shut down");
             }
+            // not computeIfAbsent: the map would stay locked while another thread builds the publisher
             Held held = publishers.get(key);
             if (held == null) {
                 held = new Held(threads.outsideTheApplication("publisher", factory));

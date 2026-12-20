@@ -19,6 +19,8 @@ import io.micronaut.context.env.DevelopmentActive;
 import io.micronaut.core.annotation.Internal;
 import jakarta.inject.Singleton;
 
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
@@ -51,43 +53,40 @@ public final class DevelopmentThreads {
      * @return What the supplier returned
      */
     public <T> T outsideTheApplication(String what, Supplier<T> supplier) {
-        AtomicReference<T> result = new AtomicReference<>();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        Runnable build = () -> {
+        // what the supplier threw, as it threw it: the future wraps it, unless it is a CompletionException already
+        AtomicReference<RuntimeException> runtimeFailure = new AtomicReference<>();
+        AtomicReference<Error> errorFailure = new AtomicReference<>();
+        Supplier<T> build = () -> {
             try {
-                result.set(supplier.get());
-            } catch (Throwable e) {
-                failure.set(e);
+                return supplier.get();
+            } catch (RuntimeException e) {
+                runtimeFailure.set(e);
+                throw e;
+            } catch (Error e) {
+                errorFailure.set(e);
+                throw e;
             }
         };
-        // inherits no thread local of the caller: a value may belong to the generation that calls
-        Thread thread = new Thread(null, build, "pubsub-dev-" + what, 0, false);
-        thread.setContextClassLoader(DevelopmentThreads.class.getClassLoader());
-        thread.setDaemon(true);
-        thread.start();
-        boolean interrupted = false;
-        while (true) {
-            try {
-                thread.join();
-                break;
-            } catch (InterruptedException e) {
-                interrupted = true;
+        CompletableFuture<T> result = CompletableFuture.supplyAsync(build, task -> {
+            // inherits no thread local of the caller: a value may belong to the generation that calls
+            Thread thread = new Thread(null, task, "pubsub-dev-" + what, 0, false);
+            thread.setContextClassLoader(DevelopmentThreads.class.getClassLoader());
+            thread.setDaemon(true);
+            thread.start();
+        });
+        try {
+            // waits without being interrupted, and keeps the interrupt status of the caller for it to handle
+            return result.join();
+        } catch (CompletionException e) {
+            if (runtimeFailure.get() != null) {
+                throw runtimeFailure.get();
             }
+            if (errorFailure.get() != null) {
+                throw errorFailure.get();
+            }
+            // a checked exception the supplier threw without declaring it
+            throw new IllegalStateException(e.getCause());
         }
-        if (interrupted) {
-            Thread.currentThread().interrupt();
-        }
-        Throwable e = failure.get();
-        if (e instanceof RuntimeException runtimeException) {
-            throw runtimeException;
-        }
-        if (e instanceof Error error) {
-            throw error;
-        }
-        if (e != null) {
-            throw new IllegalStateException(e);
-        }
-        return result.get();
     }
 
     /**
@@ -100,7 +99,7 @@ public final class DevelopmentThreads {
         outsideTheApplication("init", () -> {
             try {
                 return Class.forName(className, true, loader);
-            } catch (ClassNotFoundException | LinkageError e) {
+            } catch (ClassNotFoundException | LinkageError _) {
                 // not there in this version of the client: nothing to initialize
                 return null;
             }

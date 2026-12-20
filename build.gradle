@@ -15,6 +15,11 @@ allprojects {
     }
 }
 
+dependencies {
+    // the development-mode reload tests exercise micronaut-gcp-pubsub from a suite of their own
+    jacocoAggregation projects.testSuiteDevReload
+}
+
 if (System.getenv("SONAR_TOKEN") != null) {
     sonarqube {
         properties {

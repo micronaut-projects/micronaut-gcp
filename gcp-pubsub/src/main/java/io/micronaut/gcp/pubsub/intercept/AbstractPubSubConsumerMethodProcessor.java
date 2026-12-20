@@ -246,7 +246,7 @@ abstract class AbstractPubSubConsumerMethodProcessor<A extends Annotation> imple
     static boolean implementsRemoval(Object target, Class<?> declaring) {
         try {
             return target.getClass().getMethod("removeSubscriber", ProjectSubscriptionName.class).getDeclaringClass() != declaring;
-        } catch (NoSuchMethodException e) {
+        } catch (NoSuchMethodException _) {
             return false;
         }
     }

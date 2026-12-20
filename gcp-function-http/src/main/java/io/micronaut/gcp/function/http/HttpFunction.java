@@ -147,7 +147,7 @@ public class HttpFunction extends FunctionInitializer implements com.google.clou
             shutdownHook = null;
             try {
                 Runtime.getRuntime().removeShutdownHook(hook);
-            } catch (IllegalStateException e) {
+            } catch (IllegalStateException _) {
                 // the JVM is shutting down: the hook runs anyway
             }
         }
