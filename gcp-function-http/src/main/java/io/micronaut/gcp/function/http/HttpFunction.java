@@ -21,8 +21,10 @@ import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.ApplicationContextBuilder;
 import io.micronaut.context.env.Environment;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import io.micronaut.core.convert.ConversionService;
 import io.micronaut.core.type.Argument;
+import io.micronaut.core.util.StringUtils;
 import io.micronaut.function.executor.FunctionInitializer;
 import io.micronaut.http.HttpHeaders;
 import io.micronaut.http.HttpMethod;
@@ -89,6 +91,8 @@ public class HttpFunction extends FunctionInitializer implements com.google.clou
     private final BodyBuilder bodyBuilder;
     private final Executor executor;
     private final MessageBodyHandlerRegistry messageBodyHandlerRegistry;
+    // no initializer: the default constructor of the superclass sets it, through buildApplicationContext
+    private @Nullable Thread shutdownHook;
 
     /**
      * Default constructor.
@@ -129,10 +133,68 @@ public class HttpFunction extends FunctionInitializer implements com.google.clou
             }
         };
 
-        Runtime.getRuntime().addShutdownHook(
-                new Thread(httpHandler::close)
-        );
+        registerShutdownHook();
         return httpHandler;
+    }
+
+    /**
+     * Registers the shutdown hook that closes the application context, unless it is registered already. One hook, which
+     * {@link #close()} removes: as the context is built, so that a context whose startup fails is closed too, or as the
+     * handler is created for a context given to the function.
+     */
+    private void registerShutdownHook() {
+        if (shutdownHook == null) {
+            Thread hook = new Thread(this::closeContextOnShutdown);
+            Runtime.getRuntime().addShutdownHook(hook);
+            shutdownHook = hook;
+        }
+    }
+
+    private void closeContextOnShutdown() {
+        ApplicationContext context = applicationContext;
+        if (context != null && context.isRunning()) {
+            context.close();
+        }
+    }
+
+    /**
+     * Closes the function and removes the shutdown hook it registered, which would otherwise keep the
+     * closed application context reachable until the JVM exits.
+     */
+    @Override
+    public void close() {
+        Thread hook = shutdownHook;
+        if (hook != null) {
+            shutdownHook = null;
+            try {
+                Runtime.getRuntime().removeShutdownHook(hook);
+            } catch (IllegalStateException _) {
+                // the JVM is shutting down: the hook runs anyway
+            }
+        }
+        super.close();
+    }
+
+    /**
+     * Builds the application context as the superclass does, but with the shutdown hook of this function rather than
+     * the one the superclass registers there, which nothing removes and which would keep this function and its closed
+     * context reachable until the JVM exits. {@link #close()} removes the hook of this function.
+     *
+     * @param context Unused
+     * @return The application context
+     */
+    @Override
+    protected ApplicationContext buildApplicationContext(@Nullable Object context) {
+        if (applicationContext == null) {
+            ApplicationContextBuilder builder = newApplicationContextBuilder();
+            Package pkg = getClass().getPackage();
+            if (pkg != null && StringUtils.isNotEmpty(pkg.getName())) {
+                builder.packages(pkg.getName());
+            }
+            applicationContext = builder.build();
+            registerShutdownHook();
+        }
+        return applicationContext;
     }
 
     @Override

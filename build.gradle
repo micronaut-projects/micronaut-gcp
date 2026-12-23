@@ -26,3 +26,18 @@ allprojects {
         }
     }
 }
+
+dependencies {
+    // the development-mode reload tests exercise micronaut-gcp-pubsub from a suite of their own
+    jacocoAggregation projects.testSuiteDevReload
+}
+
+if (System.getenv("SONAR_TOKEN") != null) {
+    sonarqube {
+        properties {
+            // The CI tooling that the project template syncs is tested there, and no Gradle test covers it
+            // (micronaut-build 8.2.3 and later exclude it themselves)
+            property "sonar.exclusions", ".github/**"
+        }
+    }
+}
