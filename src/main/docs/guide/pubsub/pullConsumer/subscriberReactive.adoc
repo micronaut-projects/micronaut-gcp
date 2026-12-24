@@ -47,6 +47,3 @@ Note that the above examples all return a `Mono<Object>` to allow for a fully no
 
 [.lang-typescript]
 Note that the above methods are generators, declared with `async *`, that return an `AsyncIterable<boolean>`, the reactive type of TypeScript. The framework reads it to its end, and the message will not be auto-acknowledged until the method has completed. If the method fails, also after an `await`, the framework will `nack()` the message for re-delivery.
-
-[.lang-typescript]
-IMPORTANT: Do not annotate a generator method for a push subscription with `@ExecuteOn`: the message is then acknowledged before the method has completed.
