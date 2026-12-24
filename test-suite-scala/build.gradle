@@ -14,9 +14,19 @@ dependencies {
     implementation(projects.micronautGcpParameterManager)
     runtimeOnly(libs.micronaut.runtime.scala)
 
-    testImplementation(mnTest.junit.jupiter.api)
+    testImplementation(mnTest.micronaut.test.junit5)
+    testImplementation(libs.awaitility)
+    testImplementation(mnTest.mockito.core)
+    testImplementation(mn.micronaut.http.server.netty)
+    testImplementation(mn.micronaut.http.client)
+    testImplementation(projects.testSuiteUtils)
     testImplementation(projects.micronautGcpFunctionCloudevents)
     testImplementation(libs.managed.google.function.invoker)
+}
+
+tasks.named("test") {
+    // The functions start an application context of their own, in which the listeners of the examples must not start
+    systemProperty "micronaut.environments", "test"
 }
 
 // The compiler plugin runs processors from the compile classpath, so they need their runtime dependencies there, and
