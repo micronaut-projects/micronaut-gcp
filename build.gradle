@@ -33,8 +33,19 @@ dependencies {
 }
 
 if (System.getenv("SONAR_TOKEN") != null) {
+    // The main sources of these suites are the code samples of the guide. Their tests run in CI, but the
+    // projects contribute no JaCoCo report to the aggregate, so Sonar counts every sample line as uncovered.
+    // The samples stay in the analysis for issues and duplication, just not for coverage.
+    def docsSampleCoverageExcludes = [
+        "test-suite/src/main/**",
+        "test-suite-groovy/src/main/**",
+        "test-suite-kotlin/src/main/**",
+        "test-suite-python/src/main/**",
+        "test-suite-scala/src/main/**"
+    ]
     sonarqube {
         properties {
+            property "sonar.coverage.exclusions", docsSampleCoverageExcludes.join(",")
             // The CI tooling that the project template syncs is tested there, and no Gradle test covers it
             // (micronaut-build 8.2.3 and later exclude it themselves)
             property "sonar.exclusions", ".github/**"
