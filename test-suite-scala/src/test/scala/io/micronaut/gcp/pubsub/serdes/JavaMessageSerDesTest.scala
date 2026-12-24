@@ -6,6 +6,7 @@ import io.micronaut.gcp.pubsub.support.Animal
 import org.junit.jupiter.api.Assertions.{assertEquals, assertInstanceOf, assertThrows}
 import org.junit.jupiter.api.Test
 
+import java.io.InvalidClassException
 import java.util.ArrayList
 
 class JavaMessageSerDesTest:
@@ -22,11 +23,14 @@ class JavaMessageSerDesTest:
 
   @Test
   def rejectsAnyOtherType(): Unit =
-    assertRejected(ArrayList[String]())
-    // filters do not see strings
-    assertRejected("cat")
+    assertRejected(ArrayList[String](), classOf[InvalidClassException])
+    // filters do not see strings, so the cast rejects them
+    assertRejected("cat", classOf[ClassCastException])
 
-  private def assertRejected(value: Object): Unit =
+  private def assertRejected(value: Object, cause: Class[? <: Exception]): Unit =
     val data = serDes.serialize(value)
 
-    assertThrows(classOf[SerializationException], () => serDes.deserialize(data, Argument.of(classOf[Animal])))
+    val exception = assertThrows(classOf[SerializationException],
+      () => serDes.deserialize(data, Argument.of(classOf[Animal])))
+
+    assertInstanceOf(cause, exception.getCause)
