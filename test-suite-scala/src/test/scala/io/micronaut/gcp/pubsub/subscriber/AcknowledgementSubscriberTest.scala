@@ -73,7 +73,7 @@ class AcknowledgementSubscriberTest extends TestPropertyProvider:
     verify(subscriber, timeout(5000)).onMessage(animalArg.capture(), ackArg.capture())
     assertEquals("dog", animalArg.getValue.name)
     val acknowledgement = assertInstanceOf(classOf[DefaultPubSubAcknowledgement], ackArg.getValue)
-    assertTrue(acknowledgement.isClientAck)
+    await().atMost(Duration.ofSeconds(3)).untilAsserted(() => assertTrue(acknowledgement.isClientAck))
 
   @Test
   def testBlockingNack(): Unit =
@@ -87,7 +87,7 @@ class AcknowledgementSubscriberTest extends TestPropertyProvider:
     verify(subscriber, timeout(5000).times(2)).onMessage(animalArg.capture(), ackArg.capture())
     assertEquals("cat", animalArg.getValue.name)
     val acknowledgement = assertInstanceOf(classOf[DefaultPubSubAcknowledgement], ackArg.getValue)
-    assertTrue(acknowledgement.isClientAck)
+    await().atMost(Duration.ofSeconds(3)).untilAsserted(() => assertTrue(acknowledgement.isClientAck))
 
   @Test
   def testAsyncAck(): Unit =

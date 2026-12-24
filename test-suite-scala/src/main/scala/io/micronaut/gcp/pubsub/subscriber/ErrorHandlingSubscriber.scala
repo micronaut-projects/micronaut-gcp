@@ -1,20 +1,20 @@
 package io.micronaut.gcp.pubsub.subscriber
 
-//tag::imports[]
 import io.micronaut.context.annotation.Requires
+//tag::imports[]
 import io.micronaut.gcp.pubsub.annotation.PubSubListener
+import io.micronaut.gcp.pubsub.annotation.Subscription
 import io.micronaut.gcp.pubsub.exception.PubSubMessageReceiverException
 import io.micronaut.gcp.pubsub.exception.PubSubMessageReceiverExceptionHandler
 import io.micronaut.gcp.pubsub.support.Animal
 // end::imports[]
 
-// There are currently no tests for this class. It is disabled in the test environment
-// in order to prevent clashes with other subscribers.
-@Requires(notEnv = Array("test"))
+@Requires(property = "spec.name", value = "ErrorHandlingSubscriberTest")
 // tag::clazz[]
 @PubSubListener
 class ErrorHandlingSubscriber extends PubSubMessageReceiverExceptionHandler: // <1>
 
+  @Subscription("animals")
   def onMessage(animal: Animal): Unit =
     throw RuntimeException("error")
 
