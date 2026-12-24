@@ -1,3 +1,6 @@
+import java
+from java.io import InvalidClassException
+from java.lang import ClassCastException
 from java.util import ArrayList, Date
 from micronaut.core.serialize.exceptions import SerializationException
 from micronaut.core.type import Argument
@@ -19,9 +22,11 @@ class JavaMessageSerDesTest:
     @Test
     def test_rejects_any_other_type(self):
         ser_des = JavaMessageSerDes()
-        for value in (ArrayList(), "a string, which filters do not see"):
+        for value, cause in ((ArrayList(), InvalidClassException),
+                             ("a string, which filters do not see", ClassCastException)):
             try:
                 ser_des.deserialize(ser_des.serialize(value), Argument.of(Date))
-            except SerializationException:
+            except SerializationException as e:
+                assert java.instanceof(e.getCause(), cause)
                 continue
             assert False, "a type that was not declared was deserialized"

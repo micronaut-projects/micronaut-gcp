@@ -20,6 +20,7 @@ import io.micronaut.core.type.Argument;
 import io.micronaut.gcp.pubsub.support.Animal;
 import org.junit.jupiter.api.Test;
 
+import java.io.InvalidClassException;
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -41,14 +42,14 @@ class JavaMessageSerDesTest {
 
     @Test
     void rejectsAnyOtherType() {
-        assertRejected(new ArrayList<>());
+        assertInstanceOf(InvalidClassException.class, assertRejected(new ArrayList<>()).getCause());
         // filters do not see strings
-        assertRejected("cat");
+        assertInstanceOf(ClassCastException.class, assertRejected("cat").getCause());
     }
 
-    private void assertRejected(Object value) {
+    private SerializationException assertRejected(Object value) {
         byte[] data = serDes.serialize(value);
 
-        assertThrows(SerializationException.class, () -> serDes.deserialize(data, Argument.of(Animal.class)));
+        return assertThrows(SerializationException.class, () -> serDes.deserialize(data, Argument.of(Animal.class)));
     }
 }

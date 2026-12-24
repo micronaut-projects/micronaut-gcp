@@ -16,7 +16,7 @@ snippet::io.micronaut.gcp.pubsub.serdes.JavaMessageSerDes[tags="imports, clazz",
 
 <1> The class is declared as a singleton so it will be registered with the context
 <2> The `contentType` defines what kind of messages will this implementation be able to handle
-<3> Only the type that the subscriber method declares is accepted, in addition to the checks of a filter configured for the JVM. If that type has serializable superclasses or fields of other object types, the filter has to accept those as well
+<3> The filter accepts only the class that the subscriber method declares, in addition to the checks of a filter configured for the JVM. Strings do not pass through filters, so the cast checks that the result fits the declared type. If that type has serializable superclasses or fields of other object types, the filter has to accept those as well
 
 To publish messages with this ser-des set the Content-Type for `@Topic`
 ```java

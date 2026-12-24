@@ -20,9 +20,12 @@ class JavaMessageSerDesSpec extends Specification {
         serDes.deserialize(serDes.serialize(value), Argument.of(Animal))
 
         then:
-        thrown(SerializationException)
+        SerializationException e = thrown()
+        cause.isInstance(e.cause)
 
         where:
-        value << [new ArrayList<>(), "a string, which filters do not see"]
+        value                                | cause
+        new ArrayList<>()                    | InvalidClassException
+        "a string, which filters do not see" | ClassCastException
     }
 }
