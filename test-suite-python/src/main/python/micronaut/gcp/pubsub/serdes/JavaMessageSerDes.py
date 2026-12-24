@@ -1,6 +1,6 @@
 # tag::imports[]
 from jakarta.inject import Singleton
-from java.io import ByteArrayInputStream, ByteArrayOutputStream, ObjectInputStream, ObjectOutputStream
+from java.io import ByteArrayInputStream, ByteArrayOutputStream, ObjectInputFilter, ObjectInputStream, ObjectOutputStream
 from micronaut.core.serialize.exceptions import SerializationException
 from micronaut.core.type import Argument
 from micronaut.gcp.pubsub.serdes import PubSubMessageSerDes
@@ -18,7 +18,10 @@ class JavaMessageSerDes(PubSubMessageSerDes):
         bin = ByteArrayInputStream(data)
         try:
             reader = ObjectInputStream(bin)
-            return reader.readObject()
+            declared_type = ObjectInputFilter.allowFilter(  # <3>
+                lambda clazz: clazz == type.getType(), ObjectInputFilter.Status.REJECTED)
+            reader.setObjectInputFilter(ObjectInputFilter.merge(declared_type, reader.getObjectInputFilter()))
+            return type.getType().cast(reader.readObject())
         except Exception as e:
             raise SerializationException("Failed to deserialize object", e)
 

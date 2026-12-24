@@ -10,12 +10,13 @@ You can supply your own ser-des by simply registering a bean of type api:gcp.pub
 For example let's say you want to implement a ser-des that uses java native object serialization instead of the Json serialization provided.
 First you need to define a custom mimeType for that, we will use `application/x.java`, following the best principles for handling mime types.
 
-NOTE: This is a fictional example, java serialization is not ideal, and its not portable.
+WARNING: This is a fictional example. Java serialization is not portable, and deserializing data from an untrusted source is dangerous: without a filter, the message decides which classes on the class path are instantiated. Prefer JSON, and if you do use Java serialization, always set an `ObjectInputFilter` that accepts only the classes you expect.
 
 snippet::io.micronaut.gcp.pubsub.serdes.JavaMessageSerDes[tags="imports, clazz", source="main"]
 
 <1> The class is declared as a singleton so it will be registered with the context
 <2> The `contentType` defines what kind of messages will this implementation be able to handle
+<3> Only the type that the subscriber method declares is accepted, in addition to the checks of a filter configured for the JVM. If that type has serializable superclasses or fields of other object types, the filter has to accept those as well
 
 To publish messages with this ser-des set the Content-Type for `@Topic`
 ```java

@@ -1,0 +1,28 @@
+package serdes
+
+import io.micronaut.core.serialize.exceptions.SerializationException
+import io.micronaut.core.type.Argument
+import io.micronaut.gcp.pubsub.serdes.JavaMessageSerDes
+import io.micronaut.gcp.pubsub.support.Animal
+import spock.lang.Specification
+
+class JavaMessageSerDesSpec extends Specification {
+
+    JavaMessageSerDes serDes = new JavaMessageSerDes()
+
+    void "reads the declared type"() {
+        expect:
+        serDes.deserialize(serDes.serialize(new Animal("cat")), Argument.of(Animal)) == new Animal("cat")
+    }
+
+    void "rejects any other type"() {
+        when:
+        serDes.deserialize(serDes.serialize(value), Argument.of(Animal))
+
+        then:
+        thrown(SerializationException)
+
+        where:
+        value << [new ArrayList<>(), "a string, which filters do not see"]
+    }
+}

@@ -34,7 +34,10 @@ class JavaMessageSerDes : PubSubMessageSerDes {
 		var result: Any? = null
 		result = try {
 			val reader = ObjectInputStream(bin)
-			reader.readObject()
+			val declaredType = ObjectInputFilter.allowFilter( // <3>
+				{ clazz -> clazz == type.type }, ObjectInputFilter.Status.REJECTED)
+			reader.objectInputFilter = ObjectInputFilter.merge(declaredType, reader.objectInputFilter)
+			type.type.cast(reader.readObject())
 		} catch (e: Exception) {
 			throw SerializationException("Failed to deserialize object", e)
 		}
