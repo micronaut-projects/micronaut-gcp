@@ -1,5 +1,10 @@
 To start receiving messages you annotate a class with ann:gcp.pubsub.annotation.PubSubListener[], the framework will then use AOP to deliver messages to methods annotated with either ann:gcp.pubsub.annotation.Subscription[] or ann:gcp.pubsub.annotation.PushSubscription[].
 
+[.multi-language-text.lang-scala]
+--
+NOTE: Micronaut Scala 1.0.0-M3 cannot compile classes annotated with `@PubSubListener`, so the listeners in this section have no Scala version yet.
+--
+
 NOTE: The semantics for how methods work when annotated with these two different subscription annotations are identical, differing only by the infrastructure that the framework transparently sets up to deliver the messages. In the following examples, ann:gcp.pubsub.annotation.Subscription[] can be exchanged for ann:gcp.pubsub.annotation.PushSubscription[] and the behavior will be the same except for some minor differences noted in the following sections.
 
 == Subscriptions

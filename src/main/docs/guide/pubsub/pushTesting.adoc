@@ -2,6 +2,11 @@ The Pub/Sub emulator does not provide any built-in support for simulating Push m
 
 Push Messages follow a link:https://cloud.google.com/pubsub/docs/push#receive_push[specified JSON format], which can be constructed and serialized with the api:io.micronaut.gcp.pubsub.push.PushRequest[] record.
 
+[.multi-language-text.lang-scala]
+--
+NOTE: Micronaut Scala 1.0.0-M3 cannot compile classes annotated with `@PubSubListener`, so this example has no Scala version yet.
+--
+
 For example:
 
 snippet::io.micronaut.gcp.pubsub.subscriber.ContentTypePushSubscriberSpec[tags="clazzBegin, injectClient, testMethodBegin, testMethodEnd, clazzEnd", source="test"]

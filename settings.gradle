@@ -40,6 +40,7 @@ include 'test-suite-http-server-tck-gcp-function-http'
 include 'test-suite-http-server-tck-gcp-function-http-test'
 include 'test-suite-kotlin'
 include 'test-suite-python'
+include 'test-suite-scala'
 
 micronautBuild {
     useStandardizedProjectNames=true

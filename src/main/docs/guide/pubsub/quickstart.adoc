@@ -26,6 +26,11 @@ snippet::io.micronaut.gcp.pubsub.quickstart.AnimalService[tags="imports, clazz",
 
 To listen to Pub/Sub messages you can use ann:gcp.pubsub.annotation.PubSubListener[] annotation on a class to mark it as a message listener.
 
+[.multi-language-text.lang-scala]
+--
+NOTE: Micronaut Scala 1.0.0-M3 cannot compile classes annotated with `@PubSubListener`, so the listeners below have no Scala version yet.
+--
+
 The following example would listen on a subscription named `animals` that is configured to be attached to the topic of the previous example.
 
 snippet::io.micronaut.gcp.pubsub.quickstart.AnimalListener[tags="imports, pullimport, clazz, pull, clazzend", source="main"]
