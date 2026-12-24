@@ -34,7 +34,7 @@ export class SubscribersTest {
 
     @Test
     async customConfigurationSubscriber(): Promise<void> {
-        await this.assertAcknowledged("CustomConfigurationSubscriberTest");
+        await this.assertAcknowledged("CustomConfigurationSubscriberTest", "custom");
     }
 
     // The listener fails, and its error handler acknowledges the message
@@ -47,10 +47,11 @@ export class SubscribersTest {
         return ApplicationContext.run(Map.of("spec.name", specName, "gcp.project-id", "gcp-test-suite"));
     }
 
-    private async assertAcknowledged(specName: string): Promise<void> {
+    private async assertAcknowledged(specName: string, configuration = ""): Promise<void> {
         const context = this.run(specName);
         try {
             const engine = context.getBean(MockPubSubEngine);
+            Assertions.assertEquals(configuration, engine.subscriber("animals").getSubscriberConfiguration());
             await context.getBean(TestPublisher).sendAnimalWithCode(new Animal("dog"), 42);
             Assertions.assertEquals(MockPubSubEngine.ACK, await engine.reply("animals"));
         } finally {

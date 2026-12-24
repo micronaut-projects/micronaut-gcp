@@ -6,6 +6,7 @@ import com.google.pubsub.v1.ProjectSubscriptionName;
 import com.google.pubsub.v1.ProjectTopicName;
 import com.google.pubsub.v1.PubsubMessage;
 import io.micronaut.gcp.GoogleCloudConfiguration;
+import io.micronaut.gcp.pubsub.bind.SubscriberFactoryConfig;
 import io.micronaut.gcp.pubsub.support.PublisherFactoryConfig;
 import jakarta.annotation.PreDestroy;
 import jakarta.inject.Singleton;
@@ -30,7 +31,7 @@ public class MockPubSubEngine {
     public static final String NACK = "nack";
     public static final String MESSAGE_ID = "1234";
 
-    private final Map<String, MessageReceiver> receivers = new ConcurrentHashMap<>();
+    private final Map<String, SubscriberFactoryConfig> subscribers = new ConcurrentHashMap<>();
     private final Map<String, CompletableFuture<String>> replies = new ConcurrentHashMap<>();
     private final List<Published> published = new CopyOnWriteArrayList<>();
     private final ExecutorService deliveries = Executors.newSingleThreadExecutor();
@@ -73,16 +74,25 @@ public class MockPubSubEngine {
         replies.clear();
     }
 
-    void register(ProjectSubscriptionName subscription, MessageReceiver receiver) {
-        receivers.put(subscription.toString(), receiver);
+    /**
+     * @param subscription The simple name of a subscription of the default project
+     * @return The configuration of its subscriber
+     */
+    public SubscriberFactoryConfig subscriber(String subscription) {
+        return subscribers.get(ProjectSubscriptionName.of(configuration.getProjectId(), subscription).toString());
+    }
+
+    void register(SubscriberFactoryConfig config) {
+        subscribers.put(config.getSubscriptionName().toString(), config);
     }
 
     void publish(PublisherFactoryConfig config, PubsubMessage message) {
         published.add(new Published(config, message));
         ProjectTopicName topic = config.getTopicState().getProjectTopicName();
         ProjectSubscriptionName subscription = ProjectSubscriptionName.of(topic.getProject(), topic.getTopic());
-        MessageReceiver receiver = receivers.get(subscription.toString());
-        if (receiver != null) {
+        SubscriberFactoryConfig subscriber = subscribers.get(subscription.toString());
+        if (subscriber != null) {
+            MessageReceiver receiver = subscriber.getReceiver();
             PubsubMessage delivered = message.toBuilder().setMessageId(MESSAGE_ID).build();
             deliveries.execute(() -> receiver.receiveMessage(delivered, new AckReplyConsumer() {
                 @Override

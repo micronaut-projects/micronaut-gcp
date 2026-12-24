@@ -30,7 +30,7 @@ class MockPubSubFactories {
     @Replaces(DefaultSubscriberFactory.class)
     SubscriberFactory subscriberFactory(MockPubSubEngine engine) {
         return config -> {
-            engine.register(config.getSubscriptionName(), config.getReceiver());
+            engine.register(config);
             return Mockito.mock(SubscriberInterface.class);
         };
     }
