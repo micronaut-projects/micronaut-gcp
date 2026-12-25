@@ -4,6 +4,9 @@ By annotating an interface with ann:gcp.pubsub.annotation.PubSubClient[] the fra
 [.lang-python]
 NOTE: In Python the client is an abstract class (`ABC`) whose `@Topic` methods are abstract with `...` bodies; since Python has no method overloading, each message type gets its own method name.
 
+[.lang-typescript]
+NOTE: In TypeScript the client is an abstract class, and the body of a `@Topic` method is `return provided()`. Overload signatures share one implementation, and a decorator goes on the implementation, so each `@Topic` method has a name of its own. An event loop must not block, so declare the methods to return a `Promise` or an `AsyncIterable`.
+
 == Topics
 
 In order to publish messages to Pub/Sub you need a method annotated with a `@Topic` annotation.

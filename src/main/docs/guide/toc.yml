@@ -44,7 +44,7 @@ secretManager:
   secretManagerClient: Low-Level Secret Manager Client access
 parameterManager:
   title: Google Cloud Parameter Manager Support
-  distributedConfiguration: Distributed Configuration
+  parameterManagerDistributedConfiguration: Distributed Configuration
   parameterManagerClient: Low-Level Parameter Manager Client access
 cloudStorage: Google Cloud Storage Support
 gcpGuides: Guides

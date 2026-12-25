@@ -10,3 +10,6 @@ snippet::example.cloudevents.Example[source="main", languages="java,kotlin,groov
 
 [.lang-python]
 NOTE: A Google Cloud Function needs a Java entry point class that the Functions Framework instantiates before any Micronaut application context (and with it the Python runtime) exists, so CloudEvents functions cannot be written in Python.
+
+[.lang-typescript]
+NOTE: The Functions Framework creates the function class itself, before an application context and the event loops that run TypeScript exist. So write the function class in Java, Kotlin or Groovy, and the beans it uses in TypeScript.
