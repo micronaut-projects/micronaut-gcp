@@ -22,6 +22,7 @@ import jakarta.inject.Singleton;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 //end::imports[]
@@ -41,7 +42,10 @@ class JavaMessageSerDes implements PubSubMessageSerDes {
         Object result = null
         try {
             ObjectInputStream reader = new ObjectInputStream(bin)
-            result = reader.readObject();
+            ObjectInputFilter declaredType = ObjectInputFilter.allowFilter( // <3>
+                { Class<?> clazz -> clazz == type.getType() }, ObjectInputFilter.Status.REJECTED)
+            reader.setObjectInputFilter(ObjectInputFilter.merge(declaredType, reader.getObjectInputFilter()))
+            result = type.getType().cast(reader.readObject())
         } catch (Exception e) {
             throw new SerializationException("Failed to deserialize object", e)
         }
