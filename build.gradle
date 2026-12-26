@@ -1,3 +1,5 @@
+import org.gradle.api.plugins.JavaPlugin
+
 plugins {
     id "io.micronaut.build.internal.parent"
 }
@@ -11,6 +13,20 @@ allprojects {
             preferProjectModules()
             // Remove once the Micronaut core BOM manages Netty 4.2.13.Final or newer.
             force "io.netty:netty-codec-http:${libs.versions.netty.get()}"
+        }
+    }
+    // Minimum versions for advisory fixes, declared on implementation (not on the resolvable runtimeClasspath).
+    // Constraints only raise versions, so newer BOM-managed components are not downgraded.
+    plugins.withType(JavaPlugin) {
+        def floors = [
+            "com.google.guava:guava:33.7.2-jre": "GHSA-xxph-c9ww-hj94",
+            "io.opentelemetry:opentelemetry-api:1.67.0": "GHSA-ccrj-gw8r-854m",
+            // The Pub/Sub client declares these separately, and the API needs its own version of them.
+            "io.opentelemetry:opentelemetry-context:1.67.0": "matches opentelemetry-api",
+            "io.opentelemetry:opentelemetry-common:1.67.0": "matches opentelemetry-api"
+        ]
+        floors.each { coordinate, advisory ->
+            project.dependencies.constraints.add("implementation", coordinate) { because advisory }
         }
     }
 }
