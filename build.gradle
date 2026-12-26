@@ -19,14 +19,14 @@ allprojects {
     // Constraints only raise versions, so newer BOM-managed components are not downgraded.
     plugins.withType(JavaPlugin) {
         def floors = [
-            "com.google.guava:guava:33.7.2-jre": "GHSA-xxph-c9ww-hj94",
-            "io.opentelemetry:opentelemetry-api:1.67.0": "GHSA-ccrj-gw8r-854m",
+            (libs.guava)                : "GHSA-xxph-c9ww-hj94",
+            (libs.opentelemetry.api)    : "GHSA-ccrj-gw8r-854m",
             // The Pub/Sub client declares these separately, and the API needs its own version of them.
-            "io.opentelemetry:opentelemetry-context:1.67.0": "matches opentelemetry-api",
-            "io.opentelemetry:opentelemetry-common:1.67.0": "matches opentelemetry-api"
+            (libs.opentelemetry.context): "matches opentelemetry-api",
+            (libs.opentelemetry.common) : "matches opentelemetry-api"
         ]
-        floors.each { coordinate, advisory ->
-            project.dependencies.constraints.add("implementation", coordinate) { because advisory }
+        floors.each { library, advisory ->
+            project.dependencies.constraints.add("implementation", library.get()) { because advisory }
         }
     }
 }

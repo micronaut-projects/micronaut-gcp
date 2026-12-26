@@ -52,4 +52,28 @@ Next add the following configuration for https://logback.qos.ch/manual/configura
 
 Once this is done, you can set the logging level for GCP library classes in the usual manner using SLF4J configuration.
 
+=== Dependency Versions with Maven
 
+The Google Cloud client libraries bring in versions of Guava and OpenTelemetry that have known vulnerabilities. Gradle builds get newer versions from Micronaut GCP. Maven does not apply the versions that a dependency manages for its own dependencies, so add at least these versions to your `pom.xml`:
+
+[source,xml]
+----
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+      <version>33.7.2-jre</version>
+    </dependency>
+    <dependency>
+      <groupId>io.opentelemetry</groupId>
+      <artifactId>opentelemetry-bom</artifactId>
+      <version>1.67.0</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+----
+
+Put them before any other BOM that you import. The first BOM to declare a version decides it.
