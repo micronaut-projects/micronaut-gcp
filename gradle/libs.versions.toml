@@ -20,7 +20,7 @@ netty = "4.2.22.Final"
 zipkin-sender-stackdriver = "2.3.1"
 system-stubs-core = "2.1.8"
 
-awaitility = '4.3.0'
+awaitility = '4.4.1'
 
 micronaut-test = "5.2.0"
 micronaut-grpc = "5.2.0"
