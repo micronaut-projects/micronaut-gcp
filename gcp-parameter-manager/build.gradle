@@ -4,7 +4,8 @@ plugins {
     id("io.micronaut.build.internal.gcp-module")
 }
 
-def grpcVersion = "1.85.1"
+def grpcVersion = libs.versions.grpc.get()
+def guavaVersion = libs.versions.guava.get()
 def grpcApi = ["grpc-api", "grpc-stub", "grpc-protobuf", "grpc-context", "grpc-core", "grpc-inprocess",
                "grpc-alts", "grpc-grpclb", "grpc-auth", "grpc-netty-shaded"]
 def grpcRuntime = ["grpc-protobuf-lite", "grpc-util", "grpc-googleapis", "grpc-xds", "grpc-services"]
@@ -24,8 +25,8 @@ dependencies {
     // Declared directly (not as constraints): Maven consumers ignore dependencyManagement from transitive POMs, and the
     // Google client POM pins its gRPC artifacts at 1.71.0. Maven keeps the nearest declaration, so these direct entries
     // make the transport, core and API resolve to one consistent version for Maven as well as Gradle consumers.
-    // 1.85.1 is the version the rest of the graph already selects for grpc-api (via gax), so the artifacts stay consistent.
-    api("com.google.guava:guava:33.8.0-jre") { because("GHSA-xxph-c9ww-hj94") }
+    // The gRPC version of the catalog is the one the rest of the graph already selects for grpc-api (via gax), so the artifacts stay consistent.
+    api("com.google.guava:guava:${guavaVersion}") { because("GHSA-xxph-c9ww-hj94") }
     grpcApi.each { api("io.grpc:$it:${grpcVersion}") }
     grpcRuntime.each { runtimeOnly("io.grpc:$it:${grpcVersion}") }
 }
@@ -51,8 +52,8 @@ tasks.register("verifyPublishedPomVersions") {
             if (group == "io.grpc" && version != grpcVersion) {
                 errors << "io.grpc:$artifact:$version (expected $grpcVersion)"
             }
-            if (group == "com.google.guava" && artifact == "guava" && version != "33.8.0-jre") {
-                errors << "com.google.guava:guava:$version (expected 33.8.0-jre)"
+            if (group == "com.google.guava" && artifact == "guava" && version != guavaVersion) {
+                errors << "com.google.guava:guava:$version (expected $guavaVersion)"
             }
         }
         def published = dependencies.findAll { it.groupId.text() == "io.grpc" }.collect { it.artifactId.text() }
