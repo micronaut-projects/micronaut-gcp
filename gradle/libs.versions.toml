@@ -14,8 +14,10 @@ brave-propagation-stackdriver = "2.3.1"
 
 cloudevents-api = "4.1.1"
 
+guava = "33.7.2-jre"
 logback-json-classic = "0.1.5"
 netty = "4.2.20.Final"
+opentelemetry = "1.67.0"
 zipkin-sender-stackdriver = "2.3.1"
 system-stubs-core = "2.1.8"
 
@@ -72,7 +74,11 @@ google-auth-library-credentials = { module = "com.google.auth:google-auth-librar
 
 grpc-auth = { module = "io.grpc:grpc-auth" }
 grpc-netty-shaded = { module = "io.grpc:grpc-netty-shaded" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
 logback-json-classic = { module = "ch.qos.logback.contrib:logback-json-classic", version.ref = "logback-json-classic" }
+opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api", version.ref = "opentelemetry" }
+opentelemetry-common = { module = "io.opentelemetry:opentelemetry-common", version.ref = "opentelemetry" }
+opentelemetry-context = { module = "io.opentelemetry:opentelemetry-context", version.ref = "opentelemetry" }
 zipkin-sender-stackdriver = { module = "io.zipkin.gcp:zipkin-sender-stackdriver", version.ref = "zipkin-sender-stackdriver" }
 zipkin-stackdriver-encoder = { module = "io.zipkin.gcp:zipkin-encoder-stackdriver", version.ref = "zipkin-sender-stackdriver" }
 awaitility = { module = 'org.awaitility:awaitility', version.ref = 'awaitility' }
