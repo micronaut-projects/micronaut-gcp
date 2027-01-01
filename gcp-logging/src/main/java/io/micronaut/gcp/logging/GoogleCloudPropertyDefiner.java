@@ -20,11 +20,13 @@ import io.micronaut.context.env.Environment;
 import io.micronaut.core.util.ArrayUtils;
 import io.micronaut.core.util.StringUtils;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.URI;
 import java.net.URL;
+import java.net.UnknownHostException;
 import java.util.Arrays;
 import java.util.Optional;
 
@@ -39,6 +41,20 @@ public class GoogleCloudPropertyDefiner extends PropertyDefinerBase {
     private static final int DEFAULT_READ_TIMEOUT = 500;
     private static final int DEFAULT_CONNECT_TIMEOUT = 500;
     private static final String GOOGLE_COMPUTE_METADATA = "http://metadata.google.internal";
+    private static final int DEFAULT_MAX_ATTEMPTS = 3;
+    private static final long DEFAULT_RETRY_DELAY = 500;
+
+    private final int maxAttempts;
+    private final long retryDelay;
+
+    public GoogleCloudPropertyDefiner() {
+        this(DEFAULT_MAX_ATTEMPTS, DEFAULT_RETRY_DELAY);
+    }
+
+    GoogleCloudPropertyDefiner(int maxAttempts, long retryDelay) {
+        this.maxAttempts = maxAttempts;
+        this.retryDelay = retryDelay;
+    }
 
     /**
      * @return true if application is running on GCP via metadata server detection or if user provided MICRONAUT_ENVIRONMENTS value.
@@ -57,33 +73,58 @@ public class GoogleCloudPropertyDefiner extends PropertyDefinerBase {
         return isGcp ? "CONSOLE_JSON" : "STDOUT";
     }
 
-    private Boolean isGoogleCompute() {
-        try {
-            final HttpURLConnection con = createConnection(GOOGLE_COMPUTE_METADATA);
-            con.setRequestMethod("GET");
-            con.setDoOutput(true);
-            BufferedReader in = new BufferedReader(
-                    new InputStreamReader(con.getInputStream()));
-            String inputLine;
-            StringBuilder response = new StringBuilder();
-
-            while ((inputLine = in.readLine()) != null) {
-                response.append(inputLine);
+    private boolean isGoogleCompute() {
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                if (queryMetadataServer()) {
+                    return true;
+                }
+            } catch (UnknownHostException _) {
+                // the metadata host only resolves on Google Cloud: not Google, no point retrying
+                return false;
+            } catch (IOException _) {
+                // the server may not be reachable yet, for example while a service mesh sidecar starts
             }
-            in.close();
-            if (con.getHeaderField("Metadata-Flavor") != null &&
-                    con.getHeaderField("Metadata-Flavor").equalsIgnoreCase("Google")) {
-                return true;
+            if (attempt < maxAttempts && !sleep()) {
+                return false;
             }
-
-        } catch (IOException e) {
-            // well not google then
         }
         return false;
     }
 
-    private  HttpURLConnection createConnection(String spec) throws IOException {
-        final URL url = new URL(spec);
+    private boolean queryMetadataServer() throws IOException {
+        HttpURLConnection con = createConnection(GOOGLE_COMPUTE_METADATA);
+        try {
+            con.setRequestMethod("GET");
+            con.setRequestProperty("Metadata-Flavor", "Google");
+            try (InputStream in = con.getInputStream()) {
+                in.transferTo(OutputStream.nullOutputStream());
+            }
+            return "Google".equalsIgnoreCase(con.getHeaderField("Metadata-Flavor"));
+        } finally {
+            con.disconnect();
+        }
+    }
+
+    private boolean sleep() {
+        try {
+            Thread.sleep(retryDelay);
+            return true;
+        } catch (InterruptedException _) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    /**
+     * Opens a connection to the metadata server. Tests override this to reach a local server.
+     *
+     * @param spec The URL
+     * @return The connection, not connected yet
+     * @throws IOException If the connection cannot be created
+     */
+    HttpURLConnection createConnection(String spec) throws IOException {
+        final URL url = URI.create(spec).toURL();
         final HttpURLConnection con = (HttpURLConnection) url.openConnection();
         con.setReadTimeout(DEFAULT_READ_TIMEOUT);
         con.setConnectTimeout(DEFAULT_CONNECT_TIMEOUT);
