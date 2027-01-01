@@ -67,6 +67,12 @@ public class PubSubConfigurationFactory {
      */
     public static final String EMULATOR_PREFIX = "pubsub.emulator";
 
+    /**
+     * Maximum inbound gRPC message size. Pub/Sub accepts messages of up to 10 MB while the gRPC
+     * default is 4 MB, so allow a little more than the Pub/Sub limit to leave room for metadata.
+     */
+    static final int MAX_INBOUND_MESSAGE_SIZE = 11 * 1024 * 1024;
+
     private static final String EMULATOR_HOST = EMULATOR_PREFIX + ".host";
 
     private final PubSubConfigurationProperties pubSubConfigurationProperties;
@@ -101,6 +107,7 @@ public class PubSubConfigurationFactory {
         return InstantiatingGrpcChannelProvider.newBuilder()
                 .setHeaderProvider(new UserAgentHeaderProvider(Modules.PUBSUB))
                 .setKeepAliveTime(Duration.ofMinutes(this.pubSubConfigurationProperties.getKeepAliveIntervalMinutes()))
+                .setMaxInboundMessageSize(MAX_INBOUND_MESSAGE_SIZE)
                 .build();
     }
 
@@ -129,7 +136,9 @@ public class PubSubConfigurationFactory {
     @Requires(property = EMULATOR_HOST)
     @Retain(invalidatedBy = {GoogleCloudConfiguration.PREFIX, EMULATOR_PREFIX})
     public TransportChannelProvider emulatorChannelProvider(@Property(name = EMULATOR_HOST) String host, @Nullable DevelopmentThreads developmentThreads) {
-        Supplier<ManagedChannel> channel = () -> ManagedChannelBuilder.forTarget(host).usePlaintext().build();
+        Supplier<ManagedChannel> channel = () -> ManagedChannelBuilder.forTarget(host).usePlaintext()
+            .maxInboundMessageSize(MAX_INBOUND_MESSAGE_SIZE)
+            .build();
         return FixedTransportChannelProvider.create(GrpcTransportChannel.create(developmentThreads == null
             ? channel.get()
             : developmentThreads.outsideTheApplication("emulator-channel", channel)));

@@ -18,8 +18,11 @@ allprojects {
         def floors = [
             "io.grpc:grpc-netty-shaded:1.75.0": "GHSA-prj3-ccx8-p6x4",
             "ch.qos.logback:logback-core:1.5.34": "GHSA-jhq6-gfmj-v8fx, GHSA-p47f-322f-whfh",
-            "com.google.guava:guava:33.7.2-jre": "GHSA-xxph-c9ww-hj94",
-            "io.opentelemetry:opentelemetry-api:1.67.0": "GHSA-ccrj-gw8r-854m"
+            (libs.guava.get()): "GHSA-xxph-c9ww-hj94",
+            (libs.opentelemetry.api.get()): "GHSA-ccrj-gw8r-854m",
+            // The Pub/Sub client declares these separately, and the API needs its own version of them.
+            (libs.opentelemetry.context.get()): "matches opentelemetry-api",
+            (libs.opentelemetry.common.get()): "matches opentelemetry-api"
         ]
         floors.each { coordinate, advisory ->
             project.dependencies.constraints.add("implementation", coordinate) { because advisory }
