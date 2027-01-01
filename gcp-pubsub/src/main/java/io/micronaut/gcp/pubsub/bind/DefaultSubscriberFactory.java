@@ -35,7 +35,9 @@ import org.slf4j.LoggerFactory;
 
 import jakarta.annotation.PreDestroy;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -120,11 +122,12 @@ public class DefaultSubscriberFactory implements SubscriberFactory, AutoCloseabl
      * Stops all subscribers and waits until they have drained. Only the first call has an effect.
      *
      * @param timeout How long to wait in total, or {@code null} to wait until all of them have stopped
+     * @return The subscribers that are still stopping after the timeout
      */
-    final void stopSubscribers(@Nullable Duration timeout) {
+    final List<Subscriber> stopSubscribers(@Nullable Duration timeout) {
         synchronized (lifecycleLock) {
             if (shutdown) {
-                return;
+                return List.of();
             }
             shutdown = true;
         }
@@ -144,6 +147,7 @@ public class DefaultSubscriberFactory implements SubscriberFactory, AutoCloseabl
                 stopping.put(name, subscriber);
             }
         });
+        List<Subscriber> unfinished = new ArrayList<>();
         stopping.forEach((name, subscriber) -> {
             try {
                 if (timeout == null) {
@@ -156,11 +160,13 @@ public class DefaultSubscriberFactory implements SubscriberFactory, AutoCloseabl
                 logger.debug("Subscriber for {} was shut down successfully.", name);
             } catch (TimeoutException e) {
                 logger.warn("Subscriber for {} did not stop within the grace period.", name);
+                unfinished.add(subscriber);
             } catch (Exception e) {
                 subscribers.remove(name);
                 logger.error("Failed stopping subscriber for {}", name, e);
             }
         });
+        return unfinished;
     }
 
     /**
@@ -176,7 +182,7 @@ public class DefaultSubscriberFactory implements SubscriberFactory, AutoCloseabl
         }
     }
 
-    private static boolean hasEnded(SubscriberInterface subscriber) {
+    static boolean hasEnded(SubscriberInterface subscriber) {
         ApiService.State state = subscriber.state();
         return state == ApiService.State.TERMINATED || state == ApiService.State.FAILED;
     }

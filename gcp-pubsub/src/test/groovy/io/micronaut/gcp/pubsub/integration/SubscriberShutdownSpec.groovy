@@ -35,7 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 class SubscriberShutdownSpec extends IntegrationTestSpec {
 
-    void "pending messages process to completion on shutdown by default"() {
+    void "pending messages process to completion on shutdown by default (graceful shutdown #graceful)"() {
         given:
         TopicName topicName = TopicName.of("test-project", "topic")
         ProjectSubscriptionName subscriptionName = ProjectSubscriptionName.of("test-project", "topic-sub")
@@ -45,7 +45,7 @@ class SubscriberShutdownSpec extends IntegrationTestSpec {
         EmbeddedServer subscriberServer = ApplicationContext.run(EmbeddedServer, [
                 "server.name" : "ShutdownSubscriberServer",
                 "gcp.projectId" : "test-project",
-                "micronaut.lifecycle.graceful-shutdown.enabled" : true
+                "micronaut.lifecycle.graceful-shutdown.enabled" : graceful
 
         ], "integration")
 
@@ -85,9 +85,12 @@ class SubscriberShutdownSpec extends IntegrationTestSpec {
             !subscriberServer.isRunning()
         }
         subscriberFactory.messagesReceived.get() == listener.messagesProcessed.get()
+
+        where:
+        graceful << [true, false]
     }
 
-    void "subscribers can eagerly nack messages on shutdown when configured"() {
+    void "subscribers can eagerly nack messages on shutdown when configured (graceful shutdown #graceful)"() {
         given:
         TopicName topicName = TopicName.of("test-project", "topic")
         ProjectSubscriptionName subscriptionName = ProjectSubscriptionName.of("test-project", "topic-sub")
@@ -97,7 +100,7 @@ class SubscriberShutdownSpec extends IntegrationTestSpec {
         EmbeddedServer subscriberServer = ApplicationContext.run(EmbeddedServer, [
                 "server.name" : "ShutdownSubscriberServer",
                 "gcp.projectId" : "test-project",
-                "micronaut.lifecycle.graceful-shutdown.enabled" : true,
+                "micronaut.lifecycle.graceful-shutdown.enabled" : graceful,
                 "micronaut.executors.scheduled.core-pool-size" : 5,
                 "gcp.pubsub.nack-on-shutdown" : true
 
@@ -136,6 +139,9 @@ class SubscriberShutdownSpec extends IntegrationTestSpec {
             !subscriberServer.isRunning()
         }
         listener.messagesProcessed.get() < 100
+
+        where:
+        graceful << [true, false]
     }
 
     void "a listener can still publish while the application shuts down gracefully"() {

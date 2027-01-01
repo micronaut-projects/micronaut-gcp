@@ -15,6 +15,8 @@
  */
 package io.micronaut.gcp.pubsub.bind;
 
+import com.google.api.core.ApiService;
+import com.google.cloud.pubsub.v1.Subscriber;
 import io.micronaut.context.annotation.Requires;
 import io.micronaut.core.annotation.Internal;
 import io.micronaut.core.order.Ordered;
@@ -43,14 +45,38 @@ final class SubscriberGracefulShutdown implements GracefulShutdownCapable, Order
     }
 
     /**
-     * Waits here, for at most the grace period, instead of returning a stage that is still pending. The executors that
+     * Waits here, for at most the grace period, instead of returning a pending stage right away. The executors that
      * run the listeners and publish their messages begin to shut down as soon as this method returns, and they reject
      * new tasks from then on, so a listener that is still working could not publish any more.
+     *
+     * @return A stage that completes when all subscribers have stopped, which can be after the grace period
      */
     @Override
     public CompletionStage<?> shutdownGracefully() {
-        subscriberFactory.stopSubscribers(configuration.getGracePeriod());
-        return CompletableFuture.completedFuture(null);
+        return CompletableFuture.allOf(subscriberFactory.stopSubscribers(configuration.getGracePeriod()).stream()
+            .map(SubscriberGracefulShutdown::whenEnded)
+            .toArray(CompletableFuture[]::new));
+    }
+
+    private static CompletableFuture<Void> whenEnded(Subscriber subscriber) {
+        CompletableFuture<Void> ended = new CompletableFuture<>();
+        subscriber.addListener(new ApiService.Listener() {
+            @Override
+            public void terminated(ApiService.State from) {
+                ended.complete(null);
+            }
+
+            @Override
+            public void failed(ApiService.State from, Throwable failure) {
+                // it has stopped as well, there is nothing left to wait for
+                ended.complete(null);
+            }
+        }, Runnable::run);
+        if (DefaultSubscriberFactory.hasEnded(subscriber)) {
+            // it ended before the listener was added, which is not called for that
+            ended.complete(null);
+        }
+        return ended;
     }
 
     @Override

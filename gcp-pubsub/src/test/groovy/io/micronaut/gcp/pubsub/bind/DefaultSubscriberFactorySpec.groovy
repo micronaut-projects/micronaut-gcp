@@ -1,5 +1,6 @@
 package io.micronaut.gcp.pubsub.bind
 
+import com.google.api.core.ApiService
 import com.google.api.core.ApiService.State
 import com.google.api.gax.core.CredentialsProvider
 import com.google.api.gax.rpc.TransportChannelProvider
@@ -58,8 +59,9 @@ class DefaultSubscriberFactorySpec extends Specification {
     void "a subscriber that outlasts the grace period does not hold up shutdown"() {
         given:
         configuration.gracePeriod = Duration.ofMillis(50)
-        def stuck = Mock(Subscriber)
-        def other = Mock(Subscriber)
+        def stuck = Mock(Subscriber) { _ * state() >> State.RUNNING }
+        def other = Mock(Subscriber) { _ * state() >> State.RUNNING }
+        ApiService.Listener listener = null
         register("stuck", stuck)
         register("other", other)
 
@@ -67,14 +69,42 @@ class DefaultSubscriberFactorySpec extends Specification {
         def shutdown = gracefulShutdown.shutdownGracefully()
 
         then: "both are told to stop"
-        _ * stuck.state() >> State.RUNNING
-        _ * other.state() >> State.RUNNING
         1 * stuck.stopAsync() >> stuck
         1 * other.stopAsync() >> other
 
         then: "the wait is limited to the grace period"
         1 * stuck.awaitTerminated({ it <= 50_000_000L }, TimeUnit.NANOSECONDS) >> { throw new TimeoutException() }
         1 * other.awaitTerminated({ it <= 50_000_000L }, TimeUnit.NANOSECONDS)
+        1 * stuck.addListener(_, _) >> { args -> listener = args[0] }
+
+        and: "the shutdown is not reported as complete yet"
+        !shutdown.toCompletableFuture().done
+
+        when:
+        end.call(listener)
+
+        then:
+        shutdown.toCompletableFuture().done
+
+        where:
+        end << [
+                { ApiService.Listener l -> l.terminated(State.STOPPING) },
+                { ApiService.Listener l -> l.failed(State.STOPPING, new IllegalStateException()) }
+        ]
+    }
+
+    void "a subscriber that stops just after the grace period completes the shutdown"() {
+        given:
+        def subscriber = Mock(Subscriber)
+        register("late", subscriber)
+
+        when:
+        def shutdown = gracefulShutdown.shutdownGracefully()
+
+        then:
+        1 * subscriber.awaitTerminated(_, _) >> { throw new TimeoutException() }
+        1 * subscriber.addListener(_, _)
+        subscriber.state() >>> [State.RUNNING, State.TERMINATED]
         shutdown.toCompletableFuture().done
     }
 
