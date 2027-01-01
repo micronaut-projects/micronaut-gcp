@@ -24,8 +24,6 @@ import io.micronaut.http.bind.binders.DefaultBodyAnnotationBinder;
 import io.micronaut.http.multipart.CompletedFileUpload;
 import io.micronaut.http.multipart.StreamingFileUpload;
 
-import java.util.Optional;
-
 /**
  * Binds completed file uploads from Google multipart parts and delegates other body binding.
  *
@@ -48,10 +46,8 @@ final class GoogleBodyAnnotationBinder<T> implements BodyArgumentBinder<T> {
                     .stringValue(Body.class)
                     .filter(value -> !value.isEmpty())
                     .orElse(context.getArgument().getName());
-            Optional<T> fileUpload = Optional.ofNullable(googleRequest.getNativeRequest().getParts().get(partName))
-                    .flatMap(part -> GoogleMultipartSupport.bindFileUpload(context.getArgument(), partName, part, googleRequest.getIoExecutor()));
-            if (fileUpload.isPresent()) {
-                return () -> fileUpload;
+            if (googleRequest.getNativeRequest().getParts().containsKey(partName)) {
+                return GoogleMultipartSupport.bindFileUpload(context.getArgument(), partName, googleRequest);
             }
         }
         return delegate.bind(context, source);

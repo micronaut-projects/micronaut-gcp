@@ -22,8 +22,6 @@ import io.micronaut.http.HttpRequest;
 import io.micronaut.http.bind.binders.TypedRequestArgumentBinder;
 import io.micronaut.http.multipart.StreamingFileUpload;
 
-import java.util.Optional;
-
 /**
  * Binds unannotated streaming file upload arguments from Google multipart parts.
  */
@@ -40,8 +38,7 @@ final class GoogleStreamingFileUploadBinder implements TypedRequestArgumentBinde
         if (source instanceof GoogleFunctionHttpRequest) {
             GoogleFunctionHttpRequest<?> googleRequest = (GoogleFunctionHttpRequest<?>) source;
             String partName = context.getArgument().getName();
-            return () -> Optional.ofNullable(googleRequest.getNativeRequest().getParts().get(partName))
-                    .flatMap(part -> GoogleMultipartSupport.bindFileUpload(context.getArgument(), partName, part, googleRequest.getIoExecutor()));
+            return GoogleMultipartSupport.bindFileUpload(context.getArgument(), partName, googleRequest);
         }
         return BindingResult.UNSATISFIED;
     }

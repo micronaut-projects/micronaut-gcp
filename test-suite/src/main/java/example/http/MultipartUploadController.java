@@ -50,7 +50,13 @@ public class MultipartUploadController {
     @Post(value = "/streaming", consumes = MediaType.MULTIPART_FORM_DATA)
     HttpResponse<String> uploadStreaming(StreamingFileUpload file) throws IOException {
         try (InputStream inputStream = file.asInputStream()) {
-            return HttpResponse.ok(file.getFilename() + ":" + inputStream.readAllBytes().length);
+            byte[] buffer = new byte[8192];
+            long size = 0;
+            int read;
+            while ((read = inputStream.read(buffer)) != -1) {
+                size += read;
+            }
+            return HttpResponse.ok(file.getFilename() + ":" + size);
         }
     }
 
