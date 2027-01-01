@@ -1,0 +1,34 @@
+plugins {
+    id "io.micronaut.build.internal.gcp-base"
+    id "io.micronaut.minimal.library"
+    id "io.micronaut.graalvm"
+}
+
+dependencies {
+    testAnnotationProcessor(platform(mn.micronaut.core.bom))
+    testAnnotationProcessor(mn.micronaut.inject.java)
+
+    testImplementation(platform(mn.micronaut.core.bom))
+    testImplementation(projects.micronautGcpTracing)
+    testImplementation(platform(mnGrpc.boms.grpc))
+    testImplementation(libs.grpc.netty.shaded)
+    testImplementation(libs.zipkin.sender.stackdriver)
+    testImplementation(libs.zipkin.stackdriver.encoder)
+    testImplementation(libs.google.auth.library.credentials)
+    testImplementation(mnTest.micronaut.test.junit5)
+
+    testRuntimeOnly(mnSerde.micronaut.serde.jackson)
+    testRuntimeOnly(mnLogging.logback.classic)
+    testRuntimeOnly(mnTest.junit.jupiter.engine)
+    testRuntimeOnly(mnTest.junit.platform.launcher)
+}
+
+micronaut {
+    importMicronautPlatform = false
+    coreVersion.set(libs.versions.micronaut.asProvider())
+    testRuntime("junit5")
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
