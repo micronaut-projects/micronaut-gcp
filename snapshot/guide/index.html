@@ -437,6 +437,35 @@ runtime = [
 <p>Once this is done, you can set the logging level for GCP library classes in the usual manner using SLF4J configuration.</p>
 </div>
 </div>
+<div class="sect2">
+<h3 id="_dependency_versions_with_maven">Dependency Versions with Maven</h3>
+<div class="paragraph">
+<p>The Google Cloud client libraries bring in versions of Guava and OpenTelemetry that have known vulnerabilities. Gradle builds get newer versions from Micronaut GCP. Maven does not apply the versions that a dependency manages for its own dependencies, so add at least these versions to your <code>pom.xml</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependencyManagement&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;com.google.guava&lt;/groupId&gt;
+      &lt;artifactId&gt;guava&lt;/artifactId&gt;
+      &lt;version&gt;33.7.2-jre&lt;/version&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;io.opentelemetry&lt;/groupId&gt;
+      &lt;artifactId&gt;opentelemetry-bom&lt;/artifactId&gt;
+      &lt;version&gt;1.67.0&lt;/version&gt;
+      &lt;type&gt;pom&lt;/type&gt;
+      &lt;scope&gt;import&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Put them before any other BOM that you import. The first BOM to declare a version decides it.</p>
+</div>
+</div>
 
 <h1 id="releaseHistory"><a class="anchor" href="#releaseHistory"></a>3 Release History</h1>
 
@@ -6263,11 +6292,57 @@ Make sure you have configured credentials following the <a href="#setup">Setting
 <div class="paragraph">
 <p>Store a configuration payload such as YAML, JSON, or properties in a Secret Manager secret. Secret Manager does not keep file extensions, so the importer either uses the configured <code>format</code> or defaults to YAML-style parsing for extensionless secrets.</p>
 </div>
-<div class="listingblock">
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.config.import=gcp-secret-manager://application?project-id=my-gcp-project</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
   config:
     import: gcp-secret-manager://application?project-id=my-gcp-project</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.config]
+import = "gcp-secret-manager://application?project-id=my-gcp-project"</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
+  config {
+    'import' = "gcp-secret-manager://application?project-id=my-gcp-project"
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  micronaut {
+    config {
+      import = "gcp-secret-manager://application?project-id=my-gcp-project"
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "micronaut": {
+    "config": {
+      "import": "gcp-secret-manager://application?project-id=my-gcp-project"
+    }
+  }
+}</code></pre>
+</div>
+</div>
 </div>
 </div>
 <div class="paragraph">
@@ -6276,9 +6351,57 @@ Make sure you have configured credentials following the <a href="#setup">Setting
 <div class="paragraph">
 <p>When you use the scalar connection-string form, you can pass additional importer options as query parameters:</p>
 </div>
-<div class="listingblock">
+<div class="openblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-none hljs">micronaut.config.import=gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path</code></pre>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.config.import=gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
+  config:
+    import: "gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path"</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.config]
+import = "gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path"</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
+  config {
+    'import' = "gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path"
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  micronaut {
+    config {
+      import = "gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path"
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "micronaut": {
+    "config": {
+      "import": "gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path"
+    }
+  }
+}</code></pre>
+</div>
+</div>
 </div>
 </div>
 <div class="paragraph">
@@ -6292,7 +6415,17 @@ Make sure you have configured credentials following the <a href="#setup">Setting
 <div class="paragraph">
 <p>If you need to pass extra options such as credentials, project id, or regional location, use the structured import form:</p>
 </div>
-<div class="listingblock">
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.config.import.provider=gcp-secret-manager
+micronaut.config.import.path=application
+micronaut.config.import.project-id=my-gcp-project
+micronaut.config.import.format=yml</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
   config:
@@ -6301,6 +6434,63 @@ Make sure you have configured credentials following the <a href="#setup">Setting
       path: application
       project-id: my-gcp-project
       format: yml</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.config.import]
+provider = "gcp-secret-manager"
+path = "application"
+project-id = "my-gcp-project"
+format = "yml"</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
+  config {
+    'import' {
+      provider = "gcp-secret-manager"
+      path = "application"
+      projectId = "my-gcp-project"
+      format = "yml"
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  micronaut {
+    config {
+      import {
+        provider = "gcp-secret-manager"
+        path = "application"
+        project-id = "my-gcp-project"
+        format = "yml"
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "micronaut": {
+    "config": {
+      "import": {
+        "provider": "gcp-secret-manager",
+        "path": "application",
+        "project-id": "my-gcp-project",
+        "format": "yml"
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
 </div>
 </div>
 <div class="paragraph">
@@ -6400,17 +6590,75 @@ Make sure you have configured credentials following the <a href="#setup">Setting
 <div class="paragraph">
 <p>Example using scalar connection-string form:</p>
 </div>
-<div class="listingblock">
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.config.import=gcp-secret-manager://application?project-id=my-gcp-project&amp;retry-attempts=5&amp;retry-delay=1s&amp;retry-multiplier=1.5</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
   config:
     import: gcp-secret-manager://application?project-id=my-gcp-project&amp;retry-attempts=5&amp;retry-delay=1s&amp;retry-multiplier=1.5</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.config]
+import = "gcp-secret-manager://application?project-id=my-gcp-project&amp;retry-attempts=5&amp;retry-delay=1s&amp;retry-multiplier=1.5"</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
+  config {
+    'import' = "gcp-secret-manager://application?project-id=my-gcp-project&amp;retry-attempts=5&amp;retry-delay=1s&amp;retry-multiplier=1.5"
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  micronaut {
+    config {
+      import = "gcp-secret-manager://application?project-id=my-gcp-project&amp;retry-attempts=5&amp;retry-delay=1s&amp;retry-multiplier=1.5"
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "micronaut": {
+    "config": {
+      "import": "gcp-secret-manager://application?project-id=my-gcp-project&amp;retry-attempts=5&amp;retry-delay=1s&amp;retry-multiplier=1.5"
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
 <div class="paragraph">
 <p>Example using structured form:</p>
 </div>
-<div class="listingblock">
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.config.import.provider=gcp-secret-manager
+micronaut.config.import.path=application
+micronaut.config.import.project-id=my-gcp-project
+micronaut.config.import.retry-attempts=5
+micronaut.config.import.retry-delay=1s
+micronaut.config.import.retry-max-delay=30s</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
   config:
@@ -6423,6 +6671,71 @@ Make sure you have configured credentials following the <a href="#setup">Setting
       retry-max-delay: 30s</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.config.import]
+provider = "gcp-secret-manager"
+path = "application"
+project-id = "my-gcp-project"
+retry-attempts = 5
+retry-delay = "1s"
+retry-max-delay = "30s"</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
+  config {
+    'import' {
+      provider = "gcp-secret-manager"
+      path = "application"
+      projectId = "my-gcp-project"
+      retryAttempts = 5
+      retryDelay = "1s"
+      retryMaxDelay = "30s"
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  micronaut {
+    config {
+      import {
+        provider = "gcp-secret-manager"
+        path = "application"
+        project-id = "my-gcp-project"
+        retry-attempts = 5
+        retry-delay = "1s"
+        retry-max-delay = "30s"
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "micronaut": {
+    "config": {
+      "import": {
+        "provider": "gcp-secret-manager",
+        "path": "application",
+        "project-id": "my-gcp-project",
+        "retry-attempts": 5,
+        "retry-delay": "1s",
+        "retry-max-delay": "30s"
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -6431,7 +6744,17 @@ Make sure you have configured credentials following the <a href="#setup">Setting
 <div class="paragraph">
 <p>To comply with data residency requirements, you can point the importer at a regional secret by setting <code>location</code> in the import declaration:</p>
 </div>
-<div class="listingblock">
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.config.import.provider=gcp-secret-manager
+micronaut.config.import.path=application
+micronaut.config.import.project-id=my-gcp-project
+micronaut.config.import.location=us-central1</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
   config:
@@ -6440,6 +6763,63 @@ Make sure you have configured credentials following the <a href="#setup">Setting
       path: application
       project-id: my-gcp-project
       location: us-central1</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.config.import]
+provider = "gcp-secret-manager"
+path = "application"
+project-id = "my-gcp-project"
+location = "us-central1"</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
+  config {
+    'import' {
+      provider = "gcp-secret-manager"
+      path = "application"
+      projectId = "my-gcp-project"
+      location = "us-central1"
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  micronaut {
+    config {
+      import {
+        provider = "gcp-secret-manager"
+        path = "application"
+        project-id = "my-gcp-project"
+        location = "us-central1"
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "micronaut": {
+    "config": {
+      "import": {
+        "provider": "gcp-secret-manager",
+        "path": "application",
+        "project-id": "my-gcp-project",
+        "location": "us-central1"
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
 </div>
 </div>
 </div>
