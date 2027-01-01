@@ -67,13 +67,13 @@ public class PubSubConfigurationFactory {
      */
     public static final String EMULATOR_PREFIX = "pubsub.emulator";
 
-    private static final String EMULATOR_HOST = EMULATOR_PREFIX + ".host";
-
     /**
      * Maximum inbound gRPC message size. Pub/Sub accepts messages of up to 10 MB while the gRPC
      * default is 4 MB, so allow a little more than the Pub/Sub limit to leave room for metadata.
      */
     static final int MAX_INBOUND_MESSAGE_SIZE = 11 * 1024 * 1024;
+
+    private static final String EMULATOR_HOST = EMULATOR_PREFIX + ".host";
 
     private final PubSubConfigurationProperties pubSubConfigurationProperties;
 

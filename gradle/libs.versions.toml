@@ -15,7 +15,6 @@ brave-propagation-stackdriver = "2.3.1"
 
 cloudevents-api = "4.1.1"
 
-guava = "33.7.2-jre"
 logback-json-classic = "0.1.5"
 netty = "4.2.22.Final"
 opentelemetry = "1.67.0"
