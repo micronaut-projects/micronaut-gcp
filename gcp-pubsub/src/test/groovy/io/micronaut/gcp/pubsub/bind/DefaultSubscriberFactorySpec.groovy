@@ -12,8 +12,11 @@ import io.micronaut.core.order.Ordered
 import io.micronaut.gcp.pubsub.exception.PubSubListenerException
 import io.micronaut.runtime.graceful.GracefulShutdownConfiguration
 import spock.lang.Specification
+import spock.util.concurrent.PollingConditions
 
 import java.time.Duration
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
@@ -100,6 +103,51 @@ class DefaultSubscriberFactorySpec extends Specification {
                 { ApiService.Listener l -> l.terminated(State.STOPPING) },
                 { ApiService.Listener l -> l.failed(State.STOPPING, new IllegalStateException()) }
         ]
+    }
+
+    void "a shutdown request that overlaps with the first one waits for it"() {
+        given:
+        def draining = new CountDownLatch(1)
+        def stopped = new CountDownLatch(1)
+        def subscriber = Mock(Subscriber) { _ * state() >> State.RUNNING }
+        register("test-subscription", subscriber)
+
+        when: "the first request is still waiting for the subscriber"
+        def first = CompletableFuture.supplyAsync { gracefulShutdown.shutdownGracefully() }
+        boolean waiting = draining.await(10, TimeUnit.SECONDS)
+        def returned = new CompletableFuture<Object>()
+        def second = Thread.start { returned.complete(gracefulShutdown.shutdownGracefully()) }
+        new PollingConditions(timeout: 10).eventually { assert second.state == Thread.State.BLOCKED }
+        boolean returnedEarly = returned.done
+        stopped.countDown()
+
+        then:
+        1 * subscriber.stopAsync() >> subscriber
+        1 * subscriber.awaitTerminated(_, _) >> {
+            draining.countDown()
+            stopped.await(10, TimeUnit.SECONDS)
+        }
+        waiting
+        !returnedEarly
+        first.get(10, TimeUnit.SECONDS).toCompletableFuture().done
+        returned.get(10, TimeUnit.SECONDS).toCompletableFuture().done
+    }
+
+    void "a subscriber that can't be stopped does not fail the shutdown of the others"() {
+        given:
+        def broken = Mock(Subscriber) { _ * state() >> State.RUNNING }
+        def other = Mock(Subscriber) { _ * state() >> State.RUNNING }
+        register("broken", broken)
+        register("other", other)
+
+        when:
+        def shutdown = gracefulShutdown.shutdownGracefully()
+
+        then:
+        1 * broken.stopAsync() >> { throw new IllegalStateException("broken") }
+        1 * other.stopAsync() >> other
+        1 * other.awaitTerminated(_, _)
+        shutdown.toCompletableFuture().get(10, TimeUnit.SECONDS) == null
     }
 
     void "a subscriber that stops just after the grace period completes the shutdown"() {

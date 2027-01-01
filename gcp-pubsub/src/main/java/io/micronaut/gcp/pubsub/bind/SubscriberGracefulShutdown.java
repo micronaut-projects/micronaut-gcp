@@ -27,7 +27,6 @@ import jakarta.inject.Singleton;
 import java.util.OptionalLong;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Stops the Pub/Sub subscribers when the application shuts down gracefully.
@@ -39,8 +38,7 @@ final class SubscriberGracefulShutdown implements GracefulShutdownCapable, Order
 
     private final DefaultSubscriberFactory subscriberFactory;
     private final GracefulShutdownConfiguration configuration;
-    private final AtomicBoolean started = new AtomicBoolean();
-    private final CompletableFuture<Void> drained = new CompletableFuture<>();
+    private CompletionStage<Void> drained;
 
     SubscriberGracefulShutdown(DefaultSubscriberFactory subscriberFactory, GracefulShutdownConfiguration configuration) {
         this.subscriberFactory = subscriberFactory;
@@ -52,24 +50,21 @@ final class SubscriberGracefulShutdown implements GracefulShutdownCapable, Order
      * run the listeners and publish their messages begin to shut down as soon as this method returns, and they reject
      * new tasks from then on, so a listener that is still working could not publish any more.
      *
-     * <p>Only the first call stops the subscribers. Later calls return right away.</p>
+     * <p>Only the first call stops the subscribers. A call that overlaps with it waits for the same time, for the same
+     * reason.</p>
      *
      * @return A stage that completes when all subscribers have stopped, which can be after the grace period. All calls
      * share it, so none of them reports completion while a subscriber is still draining.
      */
     @Override
-    public CompletionStage<?> shutdownGracefully() {
-        if (started.compareAndSet(false, true)) {
-            try {
-                CompletableFuture.allOf(subscriberFactory.stopSubscribers(configuration.getGracePeriod()).stream()
-                    .map(SubscriberGracefulShutdown::whenEnded)
-                    .toArray(CompletableFuture[]::new))
-                    .thenRun(() -> drained.complete(null));
-            } catch (RuntimeException e) {
-                drained.completeExceptionally(e);
-            }
+    public synchronized CompletionStage<?> shutdownGracefully() {
+        if (drained == null) {
+            drained = CompletableFuture.allOf(subscriberFactory.stopSubscribers(configuration.getGracePeriod()).stream()
+                .map(SubscriberGracefulShutdown::whenEnded)
+                .toArray(CompletableFuture[]::new))
+                .minimalCompletionStage();
         }
-        return drained.minimalCompletionStage();
+        return drained;
     }
 
     private static CompletableFuture<Void> whenEnded(Subscriber subscriber) {

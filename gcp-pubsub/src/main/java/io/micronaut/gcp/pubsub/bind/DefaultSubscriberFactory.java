@@ -142,9 +142,14 @@ public class DefaultSubscriberFactory implements SubscriberFactory, AutoCloseabl
                 }
                 subscribers.remove(name);
             } else {
-                // also one that is still starting, which would otherwise run on after the shutdown
-                subscriber.stopAsync();
-                stopping.put(name, subscriber);
+                try {
+                    // also one that is still starting, which would otherwise run on after the shutdown
+                    subscriber.stopAsync();
+                    stopping.put(name, subscriber);
+                } catch (RuntimeException e) {
+                    subscribers.remove(name);
+                    logger.error("Failed stopping subscriber for {}", name, e);
+                }
             }
         });
         List<Subscriber> unfinished = new ArrayList<>();
