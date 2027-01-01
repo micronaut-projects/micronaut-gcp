@@ -18,6 +18,7 @@ package io.micronaut.gcp.pubsub.push;
 import com.google.cloud.pubsub.v1.MessageReceiver;
 import com.google.pubsub.v1.ProjectSubscriptionName;
 import org.jspecify.annotations.NonNull;
+import io.micronaut.core.annotation.Experimental;
 import io.micronaut.core.async.annotation.SingleResult;
 import io.micronaut.http.MutableHttpResponse;
 
@@ -49,4 +50,31 @@ public interface PushSubscriberHandler {
      * @param receiver the message receiver to bind to the subscription
      */
     void addSubscriber(@NonNull ProjectSubscriptionName projectSubscriptionName, @NonNull MessageReceiver receiver);
+
+    /**
+     * Removes the {@link MessageReceiver} bound to the given subscription, if any, so that a receiver can be bound to it
+     * again. Development mode calls it to restart the subscribers in place, and only when the handler
+     * {@linkplain #supportsSubscriberRemoval() supports it}: otherwise the subscribers stay as they are until the
+     * application restarts. It may change or go in a later release.
+     *
+     * @param projectSubscriptionName the subscription name
+     * @since 6.3.0
+     */
+    @Experimental
+    default void removeSubscriber(@NonNull ProjectSubscriptionName projectSubscriptionName) {
+        // a handler that keeps no receivers has none to remove
+    }
+
+    /**
+     * Whether {@link #removeSubscriber(ProjectSubscriptionName)} removes the receiver bound to a subscription. A handler
+     * that implements the removal returns {@code true}; with the default, development mode keeps the subscribers until
+     * the application restarts. It may change or go in a later release.
+     *
+     * @return Whether the handler removes its receivers
+     * @since 6.3.0
+     */
+    @Experimental
+    default boolean supportsSubscriberRemoval() {
+        return false;
+    }
 }

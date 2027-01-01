@@ -16,6 +16,8 @@
 package io.micronaut.gcp.pubsub.bind;
 
 import com.google.cloud.pubsub.v1.SubscriberInterface;
+import com.google.pubsub.v1.ProjectSubscriptionName;
+import io.micronaut.core.annotation.Experimental;
 
 /**
  * Factory to create {@link SubscriberInterface} using default configurations.
@@ -31,4 +33,32 @@ public interface SubscriberFactory {
      * @return An implementation of SubscriberInterface
      */
     SubscriberInterface createSubscriber(SubscriberFactoryConfig config);
+
+    /**
+     * Stops the subscriber created for a subscription, if any, and forgets it, so that a subscriber can be created for
+     * the subscription again. Development mode calls it to restart the subscribers in place, and only when the factory
+     * {@linkplain #supportsSubscriberRemoval() supports it}: otherwise the subscribers stay as they are until the
+     * application restarts. It may change or go in a later release.
+     *
+     * @param subscriptionName The subscription
+     * @since 6.3.0
+     */
+    @Experimental
+    default void removeSubscriber(ProjectSubscriptionName subscriptionName) {
+        // a factory that keeps no subscribers has none to remove
+    }
+
+    /**
+     * Whether {@link #removeSubscriber(ProjectSubscriptionName)} stops the subscriber created for a subscription. A
+     * factory that implements the removal returns {@code true}; with the default, development mode keeps the
+     * subscribers until the application restarts rather than create a second one next to a subscriber still running.
+     * It may change or go in a later release.
+     *
+     * @return Whether the factory removes its subscribers
+     * @since 6.3.0
+     */
+    @Experimental
+    default boolean supportsSubscriberRemoval() {
+        return false;
+    }
 }

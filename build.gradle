@@ -1,16 +1,57 @@
+import org.gradle.api.plugins.JavaPlugin
+
 plugins {
     id "io.micronaut.build.internal.parent"
 }
 
-repositories {
-    mavenCentral()
-}
 allprojects {
     configurations.matching { it.name == "runtimeClasspath" || it.name.endsWith("RuntimeClasspath") }.all {
         resolutionStrategy {
             preferProjectModules()
             // Remove once the Micronaut core BOM manages Netty 4.2.13.Final or newer.
             force "io.netty:netty-codec-http:${libs.versions.netty.get()}"
+        }
+    }
+    // Minimum versions for advisory fixes, declared on implementation (not on the resolvable runtimeClasspath).
+    // Constraints only raise versions, so newer BOM-managed components are not downgraded.
+    plugins.withType(JavaPlugin) {
+        def floors = [
+            "io.grpc:grpc-netty-shaded:1.75.0": "GHSA-prj3-ccx8-p6x4",
+            "ch.qos.logback:logback-core:1.5.34": "GHSA-jhq6-gfmj-v8fx, GHSA-p47f-322f-whfh",
+            (libs.guava.get()): "GHSA-xxph-c9ww-hj94",
+            (libs.opentelemetry.api.get()): "GHSA-ccrj-gw8r-854m",
+            // The Pub/Sub client declares these separately, and the API needs its own version of them.
+            (libs.opentelemetry.context.get()): "matches opentelemetry-api",
+            (libs.opentelemetry.common.get()): "matches opentelemetry-api"
+        ]
+        floors.each { coordinate, advisory ->
+            project.dependencies.constraints.add("implementation", coordinate) { because advisory }
+        }
+    }
+}
+
+dependencies {
+    // the development-mode reload tests exercise micronaut-gcp-pubsub from a suite of their own
+    jacocoAggregation projects.testSuiteDevReload
+}
+
+if (System.getenv("SONAR_TOKEN") != null) {
+    // The main sources of these suites are the code samples of the guide. Their tests run in CI, but the
+    // projects contribute no JaCoCo report to the aggregate, so Sonar counts every sample line as uncovered.
+    // The samples stay in the analysis for issues and duplication, just not for coverage.
+    def docsSampleCoverageExcludes = [
+        "test-suite/src/main/**",
+        "test-suite-groovy/src/main/**",
+        "test-suite-kotlin/src/main/**",
+        "test-suite-python/src/main/**",
+        "test-suite-scala/src/main/**"
+    ]
+    sonarqube {
+        properties {
+            property "sonar.coverage.exclusions", docsSampleCoverageExcludes.join(",")
+            // The CI tooling that the project template syncs is tested there, and no Gradle test covers it
+            // (micronaut-build 8.2.3 and later exclude it themselves)
+            property "sonar.exclusions", ".github/**"
         }
     }
 }

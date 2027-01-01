@@ -1,40 +1,46 @@
 [versions]
-micronaut = "5.2.22"
-managed-google-auth-library-oauth2http = "1.57.0"
+micronaut = "5.3.3"
+managed-google-auth-library-oauth2http = "1.61.0"
 managed-google-functions-framework-api = "2.0.2"
 managed-google-function-invoker = "2.0.2"
-managed-google-cloud-core = "2.80.0"
-managed-google-cloud-pubsub = "1.160.0"
-managed-google-cloud-secretmanager = "2.102.0"
-managed-google-cloudevent-types="0.17.1"
-managed-gax = "2.90.0"
+managed-google-cloud-core = "2.84.0"
+managed-google-cloud-pubsub = "1.164.0"
+managed-google-cloud-secretmanager = "2.106.0"
+managed-google-cloud-parametermanager = "0.50.0"
+managed-google-cloudevent-types="0.18.0"
+managed-gax = "2.94.0"
 
 brave-opentracing = "1.0.1"
 brave-propagation-stackdriver = "2.3.1"
 
 cloudevents-api = "4.1.1"
 
+guava = "33.7.2-jre"
 logback-json-classic = "0.1.5"
-netty = "4.2.20.Final"
+netty = "4.2.22.Final"
+opentelemetry = "1.67.0"
 zipkin-sender-stackdriver = "2.3.1"
 system-stubs-core = "2.1.8"
 
-awaitility = '4.3.0'
+awaitility = '4.4.1'
 
 micronaut-test = "5.2.0"
 micronaut-grpc = "5.2.0"
+# Pinned in the published POM of gcp-parameter-manager: gRPC must be the version the graph selects for grpc-api
+grpc = "1.85.1"
+guava = "33.8.0-jre"
 micronaut-jackson-xml = "5.1.0"
 micronaut-logging = "2.1.0"
 micronaut-reactor = "4.3.0"
 micronaut-rxjava3 = "4.1.0"
 micronaut-serde = "3.2.6"
-micronaut-servlet = "6.2.2"
-micronaut-tracing = "8.3.0"
-micronaut-discovery = "5.2.0"
+micronaut-servlet = "6.2.4"
+micronaut-tracing = "8.4.0"
+micronaut-discovery = "5.3.0"
 micronaut-validation = "5.2.1"
 
 # Micronaut
-micronaut-gradle-plugin = "5.0.2"
+micronaut-gradle-plugin = "5.1.0"
 
 [libraries]
 # Core
@@ -60,6 +66,7 @@ managed-google-function-invoker = { module = "com.google.cloud.functions.invoker
 managed-google-cloud-core = { module = "com.google.cloud:google-cloud-core", version.ref = "managed-google-cloud-core" }
 managed-google-cloud-pubsub = { module = "com.google.cloud:google-cloud-pubsub", version.ref = "managed-google-cloud-pubsub" }
 managed-google-cloud-secretmanager = { module = "com.google.cloud:google-cloud-secretmanager", version.ref = "managed-google-cloud-secretmanager" }
+managed-google-cloud-parametermanager = { module = "com.google.cloud:google-cloud-parametermanager", version.ref = "managed-google-cloud-parametermanager" }
 managed-gax = { module = 'com.google.api:gax', version.ref = 'managed-gax' }
 managed-gax-grpc = { module = 'com.google.api:gax-grpc', version.ref = 'managed-gax' }
 
@@ -72,7 +79,11 @@ google-auth-library-credentials = { module = "com.google.auth:google-auth-librar
 
 grpc-auth = { module = "io.grpc:grpc-auth" }
 grpc-netty-shaded = { module = "io.grpc:grpc-netty-shaded" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
 logback-json-classic = { module = "ch.qos.logback.contrib:logback-json-classic", version.ref = "logback-json-classic" }
+opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api", version.ref = "opentelemetry" }
+opentelemetry-common = { module = "io.opentelemetry:opentelemetry-common", version.ref = "opentelemetry" }
+opentelemetry-context = { module = "io.opentelemetry:opentelemetry-context", version.ref = "opentelemetry" }
 zipkin-sender-stackdriver = { module = "io.zipkin.gcp:zipkin-sender-stackdriver", version.ref = "zipkin-sender-stackdriver" }
 zipkin-stackdriver-encoder = { module = "io.zipkin.gcp:zipkin-encoder-stackdriver", version.ref = "zipkin-sender-stackdriver" }
 awaitility = { module = 'org.awaitility:awaitility', version.ref = 'awaitility' }

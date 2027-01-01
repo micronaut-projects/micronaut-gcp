@@ -37,10 +37,15 @@ pubsub:
   executors: Configuring Thread pools
   emulator: Using Google Cloud Pub/Sub emulator
   pushTesting: Testing Push Subscribers
+  pubsubDevMode: Development mode
 secretManager:
   title: Google Cloud Secret Manager Support
   distributedConfiguration: Distributed Configuration
   secretManagerClient: Low-Level Secret Manager Client access
+parameterManager:
+  title: Google Cloud Parameter Manager Support
+  distributedConfiguration: Distributed Configuration
+  parameterManagerClient: Low-Level Parameter Manager Client access
 cloudStorage: Google Cloud Storage Support
 gcpGuides: Guides
 breaks: Breaking Changes

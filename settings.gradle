@@ -1,12 +1,16 @@
 pluginManagement {
     repositories {
+        maven {
+            name = providers.gradleProperty('mavenCentralMirrorName').get()
+            url = uri(providers.gradleProperty('mavenCentralMirrorUrl').get())
+        }
         gradlePluginPortal()
         mavenCentral()
     }
 }
 
 plugins {
-    id("io.micronaut.build.shared.settings") version "8.2.3"
+    id("io.micronaut.build.shared.settings") version "8.3.0"
 }
 
 
@@ -26,9 +30,11 @@ include 'gcp-pubsub'
 include 'gcp-logging'
 include 'gcp-secret-manager'
 include 'gcp-serde-cloudevents'
+include 'gcp-parameter-manager'
 
 include 'test-suite'
 include 'test-suite-utils'
+include 'test-suite-dev-reload'
 include 'test-suite-groovy'
 include 'test-suite-http-server-tck-gcp-function-http'
 include 'test-suite-http-server-tck-gcp-function-http-test'
