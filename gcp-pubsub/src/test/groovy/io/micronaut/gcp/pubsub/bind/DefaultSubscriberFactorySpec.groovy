@@ -80,11 +80,20 @@ class DefaultSubscriberFactorySpec extends Specification {
         and: "the shutdown is not reported as complete yet"
         !shutdown.toCompletableFuture().done
 
+        when: "the shutdown is requested again"
+        def repeated = gracefulShutdown.shutdownGracefully()
+
+        then: "it isn't reported as complete either, and the subscribers aren't stopped twice"
+        0 * stuck.stopAsync()
+        0 * other.stopAsync()
+        !repeated.toCompletableFuture().done
+
         when:
         end.call(listener)
 
         then:
         shutdown.toCompletableFuture().done
+        repeated.toCompletableFuture().done
 
         where:
         end << [
