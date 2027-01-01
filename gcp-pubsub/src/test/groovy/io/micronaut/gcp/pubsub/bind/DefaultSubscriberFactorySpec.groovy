@@ -1,5 +1,6 @@
 package io.micronaut.gcp.pubsub.bind
 
+import com.google.api.core.ApiService.State
 import com.google.api.gax.core.CredentialsProvider
 import com.google.api.gax.rpc.TransportChannelProvider
 import com.google.cloud.pubsub.v1.MessageReceiver
@@ -8,69 +9,86 @@ import com.google.pubsub.v1.ProjectSubscriptionName
 import io.micronaut.context.BeanContext
 import io.micronaut.core.order.Ordered
 import io.micronaut.gcp.pubsub.exception.PubSubListenerException
-import io.micronaut.runtime.graceful.GracefulShutdownCapable
+import io.micronaut.runtime.graceful.GracefulShutdownConfiguration
 import spock.lang.Specification
+
+import java.time.Duration
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 class DefaultSubscriberFactorySpec extends Specification {
 
-    void "subscriber factory participates in graceful shutdown before executors"() {
-        given:
-        def factory = new DefaultSubscriberFactory(
-                Mock(TransportChannelProvider),
-                Mock(CredentialsProvider),
-                Mock(BeanContext)
-        )
+    DefaultSubscriberFactory factory = new DefaultSubscriberFactory(
+            Mock(TransportChannelProvider),
+            Mock(CredentialsProvider),
+            Mock(BeanContext)
+    )
+    GracefulShutdownConfiguration configuration = new GracefulShutdownConfiguration()
+    SubscriberGracefulShutdown gracefulShutdown = new SubscriberGracefulShutdown(factory, configuration)
 
-        expect:
-        factory instanceof GracefulShutdownCapable
-        factory.order == Ordered.HIGHEST_PRECEDENCE + 100
+    private void register(String name, Subscriber subscriber) {
+        factory.@subscribers.put(ProjectSubscriptionName.of("test-project", name), subscriber)
     }
 
-    void "graceful shutdown stops subscribers once"() {
+    void "subscribers shut down gracefully before executors"() {
+        expect:
+        gracefulShutdown.order == Ordered.HIGHEST_PRECEDENCE + 100
+    }
+
+    void "graceful shutdown stops a subscriber once when it is #state"() {
         given:
-        def factory = new DefaultSubscriberFactory(
-                Mock(TransportChannelProvider),
-                Mock(CredentialsProvider),
-                Mock(BeanContext)
-        )
-        def subscriptionName = ProjectSubscriptionName.of("test-project", "test-subscription")
         def subscriber = Mock(Subscriber)
-        factory.@subscribers.put(subscriptionName, subscriber)
+        register("test-subscription", subscriber)
 
         when:
-        def shutdown = factory.shutdownGracefully()
+        def shutdown = gracefulShutdown.shutdownGracefully()
         factory.close()
 
         then:
         shutdown.toCompletableFuture().done
-        1 * subscriber.isRunning() >> true
+        _ * subscriber.state() >> state
         1 * subscriber.stopAsync() >> subscriber
-        1 * subscriber.awaitTerminated() >> subscriber
+        1 * subscriber.awaitTerminated(_, _)
         0 * subscriber._
+
+        where:
+        state << [State.STARTING, State.RUNNING, State.STOPPING]
     }
 
-    void "running subscribers are reported as active tasks"() {
+    void "a subscriber that outlasts the grace period does not hold up shutdown"() {
         given:
-        def factory = new DefaultSubscriberFactory(
-                Mock(TransportChannelProvider),
-                Mock(CredentialsProvider),
-                Mock(BeanContext)
-        )
-        factory.@subscribers.put(ProjectSubscriptionName.of("test-project", "running"), Stub(Subscriber) { isRunning() >> true })
-        factory.@subscribers.put(ProjectSubscriptionName.of("test-project", "stopped"), Stub(Subscriber) { isRunning() >> false })
+        configuration.gracePeriod = Duration.ofMillis(50)
+        def stuck = Mock(Subscriber)
+        def other = Mock(Subscriber)
+        register("stuck", stuck)
+        register("other", other)
+
+        when:
+        def shutdown = gracefulShutdown.shutdownGracefully()
+
+        then: "both are told to stop"
+        _ * stuck.state() >> State.RUNNING
+        _ * other.state() >> State.RUNNING
+        1 * stuck.stopAsync() >> stuck
+        1 * other.stopAsync() >> other
+
+        then: "the wait is limited to the grace period"
+        1 * stuck.awaitTerminated({ it <= 50_000_000L }, TimeUnit.NANOSECONDS) >> { throw new TimeoutException() }
+        1 * other.awaitTerminated({ it <= 50_000_000L }, TimeUnit.NANOSECONDS)
+        shutdown.toCompletableFuture().done
+    }
+
+    void "subscribers that have not stopped are reported as active tasks"() {
+        given:
+        State.values().each { value -> register(value.name(), Stub(Subscriber) { state() >> value }) }
 
         expect:
-        factory.reportActiveTasks() == OptionalLong.of(1)
+        gracefulShutdown.reportActiveTasks() == OptionalLong.of(4)
     }
 
     void "no subscriber can be created once shutdown has started"() {
         given:
-        def factory = new DefaultSubscriberFactory(
-                Mock(TransportChannelProvider),
-                Mock(CredentialsProvider),
-                Mock(BeanContext)
-        )
-        factory.shutdownGracefully()
+        gracefulShutdown.shutdownGracefully()
 
         when:
         factory.createSubscriber(new SubscriberFactoryConfig(

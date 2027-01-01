@@ -18,6 +18,8 @@ import io.micronaut.gcp.pubsub.annotation.Subscription
 import io.micronaut.gcp.pubsub.annotation.Topic
 import io.micronaut.gcp.pubsub.bind.DefaultSubscriberFactory
 import io.micronaut.gcp.pubsub.bind.SubscriberFactoryConfig
+import io.micronaut.core.order.Ordered
+import io.micronaut.runtime.graceful.GracefulShutdownCapable
 import io.micronaut.runtime.server.EmbeddedServer
 import jakarta.annotation.PreDestroy
 import jakarta.inject.Singleton
@@ -25,6 +27,10 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import spock.util.concurrent.PollingConditions
 
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletionStage
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 class SubscriberShutdownSpec extends IntegrationTestSpec {
@@ -192,6 +198,27 @@ interface ForwardingClient {
     String send(String msg)
 }
 
+/**
+ * Records that the graceful shutdown has begun. It is ordered just before the bean that stops the subscribers.
+ */
+@Singleton
+@Requires(property = "server.name", value = "ForwardingSubscriberServer")
+class GracefulShutdownEntry implements GracefulShutdownCapable, Ordered {
+
+    final CountDownLatch entered = new CountDownLatch(1)
+
+    @Override
+    CompletionStage<?> shutdownGracefully() {
+        entered.countDown()
+        CompletableFuture.completedFuture(null)
+    }
+
+    @Override
+    int getOrder() {
+        HIGHEST_PRECEDENCE + 50
+    }
+}
+
 @Requires(property = "server.name", value = "ForwardingSubscriberServer")
 @PubSubListener
 class ForwardingListener {
@@ -202,8 +229,11 @@ class ForwardingListener {
     final AtomicInteger published = new AtomicInteger()
     final List<Throwable> publishFailures = Collections.synchronizedList([])
 
-    ForwardingListener(ForwardingClient client) {
+    final GracefulShutdownEntry shutdownEntry
+
+    ForwardingListener(ForwardingClient client, GracefulShutdownEntry shutdownEntry) {
         this.client = client
+        this.shutdownEntry = shutdownEntry
     }
 
     @Subscription("forward-in-sub")
@@ -211,7 +241,10 @@ class ForwardingListener {
         received.incrementAndGet()
         inProgress.incrementAndGet()
         try {
-            Thread.sleep(1000)
+            // publish only once the shutdown has begun
+            if (!shutdownEntry.entered.await(20, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("The graceful shutdown did not begin")
+            }
             client.send(message)
             published.incrementAndGet()
         } catch (Throwable e) {

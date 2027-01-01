@@ -23,28 +23,26 @@ import com.google.cloud.pubsub.v1.Subscriber;
 import com.google.cloud.pubsub.v1.SubscriberInterface;
 import com.google.pubsub.v1.ProjectSubscriptionName;
 import io.micronaut.context.BeanContext;
-import io.micronaut.core.order.Ordered;
 import io.micronaut.gcp.Modules;
 import io.micronaut.gcp.pubsub.configuration.SubscriberConfigurationProperties;
 import io.micronaut.gcp.pubsub.exception.PubSubListenerException;
 import io.micronaut.inject.qualifiers.Qualifiers;
-import io.micronaut.runtime.graceful.GracefulShutdownCapable;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import jakarta.annotation.PreDestroy;
-import java.util.Iterator;
+import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalLong;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Default implementation of {@link SubscriberFactory}.
@@ -52,14 +50,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * @since 2.0.0
  */
 @Singleton
-public class DefaultSubscriberFactory implements SubscriberFactory, AutoCloseable, GracefulShutdownCapable, Ordered {
+public class DefaultSubscriberFactory implements SubscriberFactory, AutoCloseable {
 
     private final ConcurrentHashMap<ProjectSubscriptionName, Subscriber> subscribers = new ConcurrentHashMap<>();
     private final TransportChannelProvider transportChannelProvider;
     private final CredentialsProvider credentialsProvider;
     private final BeanContext beanContext;
     private final Logger logger = LoggerFactory.getLogger(DefaultSubscriberFactory.class);
-    private final AtomicBoolean shutdown = new AtomicBoolean(false);
+    private final Object lifecycleLock = new Object();
+    private boolean shutdown;
 
     public DefaultSubscriberFactory(@Named(Modules.PUBSUB) TransportChannelProvider transportChannelProvider,
                                     @Named(Modules.PUBSUB) CredentialsProvider credentialsProvider,
@@ -71,8 +70,8 @@ public class DefaultSubscriberFactory implements SubscriberFactory, AutoCloseabl
 
     @Override
     public Subscriber createSubscriber(SubscriberFactoryConfig config) {
-        if (shutdown.get()) {
-            throw new PubSubListenerException("Cannot create subscriber after shutdown has been initiated");
+        synchronized (lifecycleLock) {
+            checkNotShutdown();
         }
         Subscriber subscriber = subscribers.compute(config.getSubscriptionName(), (k, v) -> {
             if (v == null) {
@@ -99,57 +98,87 @@ public class DefaultSubscriberFactory implements SubscriberFactory, AutoCloseabl
             throw new PubSubListenerException(String.format("Subscription %s is already registered for another" +
                     " method", config.getSubscriptionName().toString()));
         });
-        subscriber.startAsync();
+        synchronized (lifecycleLock) {
+            // the shutdown may have begun since the first check: it then finds the subscriber registered, or it is
+            // removed here, but it never starts
+            if (shutdown) {
+                subscribers.remove(config.getSubscriptionName(), subscriber);
+            }
+            checkNotShutdown();
+            subscriber.startAsync();
+        }
         return subscriber;
     }
 
     @PreDestroy
     @Override
-    public void close() {
-        if (!shutdown.compareAndSet(false, true)) {
-            return;
-        }
-        while (!subscribers.entrySet().isEmpty()) {
-            Iterator<Map.Entry<ProjectSubscriptionName, Subscriber>> it = subscribers.entrySet().iterator();
-            while (it.hasNext()) {
-                Map.Entry<ProjectSubscriptionName, Subscriber> entry = it.next();
-                try {
-                    stopSubscriber(entry.getKey(), entry.getValue());
-                } catch (Exception e) {
-                    logger.error("Failed stopping subscriber for " + entry.getKey(), e);
-                } finally {
-                    it.remove();
-                    logger.debug("Subscriber for {} was shut down successfully.", entry.getKey());
-                }
+    public void close() throws Exception {
+        stopSubscribers(null);
+    }
+
+    /**
+     * Stops all subscribers and waits until they have drained. Only the first call has an effect.
+     *
+     * @param timeout How long to wait in total, or {@code null} to wait until all of them have stopped
+     */
+    final void stopSubscribers(@Nullable Duration timeout) {
+        synchronized (lifecycleLock) {
+            if (shutdown) {
+                return;
             }
+            shutdown = true;
+        }
+        long start = System.nanoTime();
+        Map<ProjectSubscriptionName, Subscriber> stopping = new LinkedHashMap<>();
+        // stop all of them first, so that they drain at the same time
+        subscribers.forEach((name, subscriber) -> {
+            if (hasEnded(subscriber)) {
+                logger.warn("Subscriber for {} was terminated early.", name);
+                if (subscriber.state() == ApiService.State.FAILED && logger.isTraceEnabled()) {
+                    logger.trace("Subscriber {} failed due to ", name, subscriber.failureCause());
+                }
+                subscribers.remove(name);
+            } else {
+                // also one that is still starting, which would otherwise run on after the shutdown
+                subscriber.stopAsync();
+                stopping.put(name, subscriber);
+            }
+        });
+        stopping.forEach((name, subscriber) -> {
+            try {
+                if (timeout == null) {
+                    subscriber.awaitTerminated();
+                } else {
+                    long remaining = timeout.toNanos() - (System.nanoTime() - start);
+                    subscriber.awaitTerminated(Math.max(0, remaining), TimeUnit.NANOSECONDS);
+                }
+                subscribers.remove(name);
+                logger.debug("Subscriber for {} was shut down successfully.", name);
+            } catch (TimeoutException e) {
+                logger.warn("Subscriber for {} did not stop within the grace period.", name);
+            } catch (Exception e) {
+                subscribers.remove(name);
+                logger.error("Failed stopping subscriber for {}", name, e);
+            }
+        });
+    }
+
+    /**
+     * @return The number of subscribers that have not stopped yet
+     */
+    final long activeSubscribers() {
+        return subscribers.values().stream().filter(subscriber -> !hasEnded(subscriber)).count();
+    }
+
+    private void checkNotShutdown() {
+        if (shutdown) {
+            throw new PubSubListenerException("Cannot create subscriber after shutdown has been initiated");
         }
     }
 
-    private void stopSubscriber(ProjectSubscriptionName subscriptionName, SubscriberInterface subscriber) {
-        if (subscriber.isRunning()) {
-            subscriber.stopAsync().awaitTerminated();
-            return;
-        }
-        logger.warn("Subscriber for {} was terminated early.", subscriptionName);
-        if (subscriber.state() == ApiService.State.FAILED && logger.isTraceEnabled()) {
-            logger.trace("Subscriber {} failed due to ", subscriptionName, subscriber.failureCause());
-        }
-    }
-
-    @Override
-    public CompletionStage<?> shutdownGracefully() {
-        close();
-        return CompletableFuture.completedFuture(null);
-    }
-
-    @Override
-    public OptionalLong reportActiveTasks() {
-        return OptionalLong.of(subscribers.values().stream().filter(SubscriberInterface::isRunning).count());
-    }
-
-    @Override
-    public int getOrder() {
-        return Ordered.HIGHEST_PRECEDENCE + 100;
+    private static boolean hasEnded(SubscriberInterface subscriber) {
+        ApiService.State state = subscriber.state();
+        return state == ApiService.State.TERMINATED || state == ApiService.State.FAILED;
     }
 
     final boolean isRunning(ProjectSubscriptionName subscriptionName) {
