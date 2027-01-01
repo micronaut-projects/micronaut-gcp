@@ -44,9 +44,17 @@ public class GoogleCloudPropertyDefiner extends PropertyDefinerBase {
     private static final int DEFAULT_MAX_ATTEMPTS = 3;
     private static final long DEFAULT_RETRY_DELAY = 500;
 
-    private int maxAttempts = DEFAULT_MAX_ATTEMPTS;
-    private long retryDelay = DEFAULT_RETRY_DELAY;
-    private String metadataUrl = GOOGLE_COMPUTE_METADATA;
+    private final int maxAttempts;
+    private final long retryDelay;
+
+    public GoogleCloudPropertyDefiner() {
+        this(DEFAULT_MAX_ATTEMPTS, DEFAULT_RETRY_DELAY);
+    }
+
+    GoogleCloudPropertyDefiner(int maxAttempts, long retryDelay) {
+        this.maxAttempts = maxAttempts;
+        this.retryDelay = retryDelay;
+    }
 
     /**
      * @return true if application is running on GCP via metadata server detection or if user provided MICRONAUT_ENVIRONMENTS value.
@@ -63,39 +71,6 @@ public class GoogleCloudPropertyDefiner extends PropertyDefinerBase {
             isGcp = isGoogleCompute();
         }
         return isGcp ? "CONSOLE_JSON" : "STDOUT";
-    }
-
-    /**
-     * Sets how many times the metadata server is queried before deciding the application is not
-     * running on Google Cloud. Set from logback.xml with {@code <maxAttempts>} inside {@code <define>}.
-     * A host name that does not resolve is never retried.
-     *
-     * @param maxAttempts the number of attempts, at least 1
-     * @since 6.2.1
-     */
-    public void setMaxAttempts(int maxAttempts) {
-        this.maxAttempts = Math.max(1, maxAttempts);
-    }
-
-    /**
-     * Sets the delay between metadata server attempts in milliseconds. Set from logback.xml with
-     * {@code <retryDelay>} inside {@code <define>}.
-     *
-     * @param retryDelay the delay in milliseconds
-     * @since 6.2.1
-     */
-    public void setRetryDelay(long retryDelay) {
-        this.retryDelay = Math.max(0, retryDelay);
-    }
-
-    /**
-     * Overrides the metadata server URL. Defaults to {@code http://metadata.google.internal}.
-     *
-     * @param metadataUrl the metadata server URL
-     * @since 6.2.1
-     */
-    public void setMetadataUrl(String metadataUrl) {
-        this.metadataUrl = metadataUrl;
     }
 
     private boolean isGoogleCompute() {
@@ -118,7 +93,7 @@ public class GoogleCloudPropertyDefiner extends PropertyDefinerBase {
     }
 
     private boolean queryMetadataServer() throws IOException {
-        HttpURLConnection con = createConnection(metadataUrl);
+        HttpURLConnection con = createConnection(GOOGLE_COMPUTE_METADATA);
         try {
             con.setRequestMethod("GET");
             con.setRequestProperty("Metadata-Flavor", "Google");
@@ -141,7 +116,14 @@ public class GoogleCloudPropertyDefiner extends PropertyDefinerBase {
         }
     }
 
-    private HttpURLConnection createConnection(String spec) throws IOException {
+    /**
+     * Opens a connection to the metadata server. Tests override this to reach a local server.
+     *
+     * @param spec The URL
+     * @return The connection, not connected yet
+     * @throws IOException If the connection cannot be created
+     */
+    HttpURLConnection createConnection(String spec) throws IOException {
         final URL url = URI.create(spec).toURL();
         final HttpURLConnection con = (HttpURLConnection) url.openConnection();
         con.setReadTimeout(DEFAULT_READ_TIMEOUT);

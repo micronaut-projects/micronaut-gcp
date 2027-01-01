@@ -19,8 +19,8 @@ class GoogleCloudPropertyDefinerSpec extends Specification {
 
     void startMetadataServer(int failures) {
         server.createContext('/') { exchange ->
-            if (requests.incrementAndGet() <= failures) {
-                // what a service mesh proxy answers before the sidecar is ready
+            if (requests.incrementAndGet() <= failures || exchange.requestHeaders.getFirst('Metadata-Flavor') != 'Google') {
+                // what a service mesh proxy answers before the sidecar is ready, or a request without the required header
                 exchange.sendResponseHeaders(503, -1)
             } else {
                 exchange.responseHeaders.add('Metadata-Flavor', 'Google')
@@ -32,11 +32,7 @@ class GoogleCloudPropertyDefinerSpec extends Specification {
     }
 
     GoogleCloudPropertyDefiner definer(int maxAttempts) {
-        def definer = new GoogleCloudPropertyDefiner()
-        definer.metadataUrl = "http://127.0.0.1:${server.address.port}"
-        definer.maxAttempts = maxAttempts
-        definer.retryDelay = 10
-        definer
+        new LocalDefiner(maxAttempts, "http://127.0.0.1:${server.address.port}")
     }
 
     void "detects Google Cloud when the metadata server answers after a transient failure"() {
@@ -68,16 +64,38 @@ class GoogleCloudPropertyDefinerSpec extends Specification {
 
     void "a metadata host that does not resolve is not retried"() {
         given:
-        def definer = new GoogleCloudPropertyDefiner()
-        definer.metadataUrl = 'http://metadata.invalid'
-        definer.retryDelay = 5_000
+        def definer = new UnresolvableDefiner()
 
-        when:
-        long start = System.nanoTime()
-        String value = definer.propertyValue
+        expect:
+        definer.propertyValue == 'STDOUT'
+        definer.attempts == 1
+    }
 
-        then:
-        value == 'STDOUT'
-        (System.nanoTime() - start) < 5_000_000_000L
+    static class LocalDefiner extends GoogleCloudPropertyDefiner {
+        final String url
+
+        LocalDefiner(int maxAttempts, String url) {
+            super(maxAttempts, 10)
+            this.url = url
+        }
+
+        @Override
+        HttpURLConnection createConnection(String spec) {
+            super.createConnection(url)
+        }
+    }
+
+    static class UnresolvableDefiner extends GoogleCloudPropertyDefiner {
+        int attempts
+
+        UnresolvableDefiner() {
+            super(3, 10)
+        }
+
+        @Override
+        HttpURLConnection createConnection(String spec) {
+            attempts++
+            throw new UnknownHostException(spec)
+        }
     }
 }
