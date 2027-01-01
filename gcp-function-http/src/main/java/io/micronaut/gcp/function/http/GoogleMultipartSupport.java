@@ -16,6 +16,7 @@
 package io.micronaut.gcp.function.http;
 
 import io.micronaut.core.annotation.Internal;
+import io.micronaut.core.bind.ArgumentBinder;
 import io.micronaut.core.io.buffer.ByteArrayBufferFactory;
 import io.micronaut.core.io.buffer.ReadBufferFactory;
 import io.micronaut.core.type.Argument;
@@ -46,7 +47,21 @@ final class GoogleMultipartSupport {
     private GoogleMultipartSupport() {
     }
 
+    /**
+     * Binds the named part. The upload is created here, once: the router asks a binding result for its value more than
+     * once, and each call would otherwise open the part again.
+     */
+    static <T> ArgumentBinder.BindingResult<T> bindFileUpload(Argument<T> argument, String partName, GoogleFunctionHttpRequest<?> request) {
+        Optional<T> fileUpload = Optional.ofNullable(request.getNativeRequest().getParts().get(partName))
+                .flatMap(part -> bindFileUpload(argument, partName, part, request.getIoExecutor()));
+        return () -> fileUpload;
+    }
+
     static <T> Optional<T> bindFileUpload(Argument<T> argument, String partName, HttpPart part, Executor executor) {
+        if (part.getFileName().isEmpty()) {
+            // an ordinary form field, not a file
+            return Optional.empty();
+        }
         Class<T> type = argument.getType();
         if (CompletedFileUpload.class.isAssignableFrom(type)) {
             CompletedFileUpload fileUpload = completedFileUpload(partName, part);
@@ -71,6 +86,8 @@ final class GoogleMultipartSupport {
     }
 
     static StreamingFileUpload streamingFileUpload(String partName, HttpPart part, Executor executor) {
+        // read before the stream is opened, so that invalid metadata cannot leave it open
+        FormFieldMetadata metadata = formFieldMetadata(partName, part);
         try {
             CloseableByteBody byteBody = InputStreamByteBody.create(
                     part.getInputStream(),
@@ -78,14 +95,19 @@ final class GoogleMultipartSupport {
                     executor,
                     ByteArrayBufferFactory.INSTANCE
             );
-            return new StreamingFileUpload(new RawFormField(formFieldMetadata(partName, part), byteBody), executor);
+            return new StreamingFileUpload(new RawFormField(metadata, byteBody), executor);
         } catch (IOException e) {
             throw unreadablePart(partName, e);
         }
     }
 
     private static FormFieldMetadata formFieldMetadata(String partName, HttpPart part) {
-        MediaType contentType = part.getContentType().map(MediaType::of).orElse(null);
+        MediaType contentType;
+        try {
+            contentType = part.getContentType().map(MediaType::of).orElse(null);
+        } catch (IllegalArgumentException e) {
+            throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Invalid content type of part [" + partName + "]: " + e.getMessage());
+        }
         return new FormFieldMetadata(partName, part.getFileName().orElse(null), contentType);
     }
 

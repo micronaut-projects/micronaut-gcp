@@ -47,7 +47,9 @@ class MultipartUploadController {
     @Post(value = "/streaming", consumes = MediaType.MULTIPART_FORM_DATA)
     HttpResponse<String> uploadStreaming(StreamingFileUpload file) throws IOException {
         file.asInputStream().withCloseable { inputStream ->
-            HttpResponse.ok("${file.filename}:${inputStream.bytes.length}")
+            long size = 0
+            inputStream.eachByte(8192) { buffer, read -> size += read }
+            HttpResponse.ok("${file.filename}:${size}".toString())
         }
     }
 

@@ -40,6 +40,44 @@ class GoogleMultipartSupportSpec extends Specification {
         upload.asInputStream().text == "Some text"
     }
 
+    void "a form field without a filename does not bind to #type.simpleName"() {
+        expect:
+        !GoogleMultipartSupport.bindFileUpload(Argument.of(type), "file", new MockGoogleHttpPart(null, "Some text", "text/plain"), DIRECT).present
+
+        where:
+        type << [CompletedFileUpload, StreamingFileUpload]
+    }
+
+    void "an invalid part content type is a bad request and opens no stream for #type.simpleName"() {
+        given:
+        def part = new CountingPart("test.txt", "Some text", "invalid")
+
+        when:
+        GoogleMultipartSupport.bindFileUpload(Argument.of(type), "file", part, DIRECT)
+
+        then:
+        HttpStatusException e = thrown()
+        e.status == HttpStatus.BAD_REQUEST
+        part.opened == 0
+
+        where:
+        type << [CompletedFileUpload, StreamingFileUpload]
+    }
+
+    static class CountingPart extends MockGoogleHttpPart {
+        int opened
+
+        CountingPart(String fileName, String text, String contentType) {
+            super(fileName, text, contentType)
+        }
+
+        @Override
+        InputStream getInputStream() throws IOException {
+            opened++
+            return super.getInputStream()
+        }
+    }
+
     static class UnreadablePart extends MockGoogleHttpPart {
         UnreadablePart() {
             super("file.txt", "", "text/plain")

@@ -45,7 +45,14 @@ class MultipartUploadController {
     @Post(value = "/streaming", consumes = [MediaType.MULTIPART_FORM_DATA])
     fun uploadStreaming(file: StreamingFileUpload): HttpResponse<String> =
         file.asInputStream().use { inputStream ->
-            HttpResponse.ok("${file.filename}:${inputStream.readBytes().size}")
+            val buffer = ByteArray(8192)
+            var size = 0L
+            var read = inputStream.read(buffer)
+            while (read != -1) {
+                size += read
+                read = inputStream.read(buffer)
+            }
+            HttpResponse.ok("${file.filename}:$size")
         }
 
     @Post(value = "/raw", consumes = [MediaType.MULTIPART_FORM_DATA])
