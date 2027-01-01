@@ -1,6 +1,9 @@
 package io.micronaut.gcp.function.http
 
+import io.micronaut.core.bind.ArgumentBinder
+import io.micronaut.core.convert.ConversionContext
 import io.micronaut.core.type.Argument
+import io.micronaut.http.HttpRequest
 import io.micronaut.http.HttpStatus
 import io.micronaut.http.exceptions.HttpStatusException
 import io.micronaut.http.multipart.CompletedFileUpload
@@ -38,6 +41,17 @@ class GoogleMultipartSupportSpec extends Specification {
         then:
         upload.filename == "file.txt"
         upload.asInputStream().text == "Some text"
+    }
+
+    void "#binder.class.simpleName does not bind a request of another runtime"() {
+        given:
+        def context = ConversionContext.of(binder.argumentType())
+
+        expect:
+        binder.bind(context, HttpRequest.GET("/")).is(ArgumentBinder.BindingResult.UNSATISFIED)
+
+        where:
+        binder << [new GoogleCompletedFileUploadBinder(), new GoogleStreamingFileUploadBinder()]
     }
 
     void "a form field without a filename does not bind to #type.simpleName"() {
