@@ -13,3 +13,10 @@ dependencies {
     testImplementation(mn.micronaut.http.client)
     testImplementation(projects.testSuiteUtils)
 }
+
+// Sonar does not measure the coverage of the samples. The root project adds the extension after this project is evaluated.
+gradle.projectsEvaluated {
+    extensions.findByName("sonar")?.properties {
+        property("sonar.coverage.exclusions", "**/*")
+    }
+}
