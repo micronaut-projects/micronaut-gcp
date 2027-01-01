@@ -375,4 +375,102 @@ class ParameterBindingSpec extends Specification {
         googleResponse.statusCode == HttpStatus.OK.code
         googleResponse.text == 'name: Fred'
     }
+
+    void "test completed file upload binding for #uri"() {
+        given:
+        HttpRequest googleRequest = new MockGoogleRequest(HttpMethod.POST, uri)
+        googleRequest.parts.put("file", new MockGoogleHttpPart("test.txt", 'Hello upload', "text/plain"))
+        googleRequest.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.MULTIPART_FORM_DATA)
+        HttpResponse googleResponse = new MockGoogleResponse()
+        new HttpFunction()
+                .service(googleRequest, googleResponse)
+
+        expect:
+        googleResponse.statusCode == HttpStatus.OK.code
+        googleResponse.text == 'file:test.txt:text/plain:Hello upload'
+
+        where:
+        uri << [
+                "/parameters/completedFileUpload",
+                "/parameters/completedFileUploadBody",
+                "/parameters/completedFileUploadBodyValue",
+                "/parameters/completedFileUploadPart"
+        ]
+    }
+
+    void "test streaming file upload binding for #uri"() {
+        given:
+        HttpRequest googleRequest = new MockGoogleRequest(HttpMethod.POST, uri)
+        googleRequest.parts.put("file", new MockGoogleHttpPart("test.txt", 'Hello upload', "text/plain"))
+        googleRequest.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.MULTIPART_FORM_DATA)
+        HttpResponse googleResponse = new MockGoogleResponse()
+        new HttpFunction()
+                .service(googleRequest, googleResponse)
+
+        expect:
+        googleResponse.statusCode == HttpStatus.OK.code
+        googleResponse.text == 'file:test.txt:text/plain:12:Hello upload'
+
+        where:
+        uri << [
+                "/parameters/streamingFileUpload",
+                "/parameters/streamingFileUploadBody",
+                "/parameters/streamingFileUploadBodyValue",
+                "/parameters/streamingFileUploadPart"
+        ]
+    }
+
+    void "routing to #uri opens the uploaded part once"() {
+        given:
+        HttpRequest googleRequest = new MockGoogleRequest(HttpMethod.POST, uri)
+        def part = new GoogleMultipartSupportSpec.CountingPart("test.txt", 'Hello upload', "text/plain")
+        googleRequest.parts.put("file", part)
+        googleRequest.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.MULTIPART_FORM_DATA)
+        HttpResponse googleResponse = new MockGoogleResponse()
+
+        when:
+        new HttpFunction().service(googleRequest, googleResponse)
+
+        then:
+        googleResponse.statusCode == HttpStatus.OK.code
+        part.opened == 1
+
+        where:
+        uri << [
+                "/parameters/completedFileUpload",
+                "/parameters/completedFileUploadBody",
+                "/parameters/completedFileUploadBodyValue",
+                "/parameters/completedFileUploadPart",
+                "/parameters/streamingFileUpload",
+                "/parameters/streamingFileUploadBody",
+                "/parameters/streamingFileUploadBodyValue",
+                "/parameters/streamingFileUploadPart"
+        ]
+    }
+
+    void "a form field without a filename is rejected by #uri"() {
+        given:
+        HttpRequest googleRequest = new MockGoogleRequest(HttpMethod.POST, uri)
+        googleRequest.parts.put("file", new MockGoogleHttpPart(null, 'not a file', "text/plain"))
+        googleRequest.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.MULTIPART_FORM_DATA)
+        HttpResponse googleResponse = new MockGoogleResponse()
+
+        when:
+        new HttpFunction().service(googleRequest, googleResponse)
+
+        then:
+        googleResponse.statusCode == HttpStatus.BAD_REQUEST.code
+
+        where:
+        uri << [
+                "/parameters/completedFileUpload",
+                "/parameters/completedFileUploadBody",
+                "/parameters/completedFileUploadBodyValue",
+                "/parameters/completedFileUploadPart",
+                "/parameters/streamingFileUpload",
+                "/parameters/streamingFileUploadBody",
+                "/parameters/streamingFileUploadBodyValue",
+                "/parameters/streamingFileUploadPart"
+        ]
+    }
 }
