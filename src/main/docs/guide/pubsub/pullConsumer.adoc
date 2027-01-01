@@ -11,6 +11,16 @@ that can be configured using the `configuration` parameter of the ann:gcp.pubsub
 
 Pull subscriptions are long-running processes that continually poll the PubSub service, and are meant to be used in an environment such as Google Kubernetes Engine.
 
+Pull subscriptions are enabled by default. Set `gcp.pubsub.pull.enabled` to `false` to create no subscribers, for example in an environment that should only publish messages. Publishers and push subscriptions keep working:
+
+[configuration]
+----
+gcp:
+  pubsub:
+    pull:
+      enabled: false
+----
+
 === Push Subscriptions
 Methods annotated with ann:gcp.pubsub.annotation.PushSubscription[] will be invoked by the framework in response to receiving messages via link:https://cloud.google.com/pubsub/docs/push[Push] subscription.
 

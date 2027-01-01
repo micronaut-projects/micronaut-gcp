@@ -20,15 +20,18 @@ import com.google.cloud.pubsub.v1.MessageReceiver;
 import com.google.pubsub.v1.ProjectSubscriptionName;
 import com.google.pubsub.v1.PubsubMessage;
 import io.micronaut.context.BeanContext;
+import io.micronaut.context.annotation.Requires;
 import io.micronaut.context.processor.ExecutableMethodProcessor;
 import io.micronaut.core.annotation.Internal;
 import io.micronaut.core.convert.ConversionService;
+import io.micronaut.core.util.StringUtils;
 import io.micronaut.gcp.GoogleCloudConfiguration;
 import io.micronaut.gcp.pubsub.annotation.Subscription;
 import io.micronaut.gcp.pubsub.bind.PubSubBinderRegistry;
 import io.micronaut.gcp.pubsub.bind.SubscriberFactory;
 import io.micronaut.gcp.pubsub.bind.SubscriberFactoryConfig;
 import io.micronaut.gcp.pubsub.configuration.PubSubConfigurationProperties;
+import io.micronaut.gcp.pubsub.configuration.PubSubPullConfigurationProperties;
 import io.micronaut.gcp.pubsub.exception.PubSubListenerException;
 import io.micronaut.gcp.pubsub.exception.PubSubMessageReceiverExceptionHandler;
 import io.micronaut.gcp.pubsub.serdes.PubSubMessageSerDesRegistry;
@@ -48,6 +51,7 @@ import jakarta.inject.Singleton;
  */
 @Internal
 @Singleton
+@Requires(bean = PubSubPullConfigurationProperties.class, beanProperty = "enabled", value = StringUtils.TRUE)
 final class PubSubConsumerAdvice extends AbstractPubSubConsumerMethodProcessor<Subscription> {
 
     private final SubscriberFactory subscriberFactory;
