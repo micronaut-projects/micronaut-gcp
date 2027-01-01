@@ -71,6 +71,45 @@ class GoogleCloudPropertyDefinerSpec extends Specification {
         definer.attempts == 1
     }
 
+    void "a server that is not the metadata server is not Google Cloud"() {
+        given:
+        server.createContext('/') { exchange ->
+            requests.incrementAndGet()
+            exchange.sendResponseHeaders(200, -1)
+            exchange.close()
+        }
+        server.start()
+
+        expect:
+        definer(2).propertyValue == 'STDOUT'
+        requests.get() == 2
+    }
+
+    void "an interrupt stops the retries and is kept"() {
+        given:
+        def definer = new InterruptedDefiner()
+
+        when:
+        String value = definer.propertyValue
+        boolean interrupted = Thread.interrupted()
+
+        then:
+        value == 'STDOUT'
+        interrupted
+        definer.attempts == 1
+    }
+
+    static class InterruptedDefiner extends GoogleCloudPropertyDefiner {
+        int attempts
+
+        @Override
+        HttpURLConnection createConnection(String spec) {
+            attempts++
+            Thread.currentThread().interrupt()
+            throw new ConnectException(spec)
+        }
+    }
+
     static class LocalDefiner extends GoogleCloudPropertyDefiner {
         final String url
 
