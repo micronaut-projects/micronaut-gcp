@@ -10,6 +10,9 @@ snippet::io.micronaut.gcp.parametermanager.GoogleClientExample[tags="imports, cl
 
 <1> Injects ParameterManagerClient
 
+[.lang-typescript]
+NOTE: The methods of this client block until Google Cloud answers, so `@ExecuteOn(TaskExecutors.BLOCKING)` runs the listener on a thread that may block, and not on an event loop.
+
 
 ==== Using Regional Endpoints
 

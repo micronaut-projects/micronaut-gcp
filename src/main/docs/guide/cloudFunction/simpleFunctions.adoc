@@ -19,6 +19,9 @@ snippet::example.background.Example[source="main", languages="java,kotlin,groovy
 [.lang-python]
 NOTE: A Google Cloud Function needs a Java entry point class that the Functions Framework instantiates before any Micronaut application context (and with it the Python runtime) exists, so raw functions cannot be written in Python. Use the HTTP functions described below, which run a regular Micronaut application, instead.
 
+[.lang-typescript]
+NOTE: The Functions Framework creates the function class itself, before an application context and the event loops that run TypeScript exist. So write the function class in Java, Kotlin or Groovy, and the beans it uses in TypeScript.
+
 When you extend from `FunctionInitializer` the Micronaut `ApplicationContext` will be initialized and dependency injection will be performed on the function instance. You can use inject any bean using `jakarta.inject.Inject` as usual.
 
 WARNING: Functions require a no argument constructor hence you must use field injection (which requires `lateinit` in Kotlin) when injecting dependencies into the function itself.

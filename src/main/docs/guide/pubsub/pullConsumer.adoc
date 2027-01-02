@@ -28,6 +28,9 @@ This is intended to avoid issues with message Acknowledgement control.
 
 IMPORTANT: The annotated method must have at least one argument that is bound to the body of the message or an exception is thrown.
 
+[.lang-typescript]
+IMPORTANT: Do not make a listener method `async`. The message is acknowledged when the method returns: a failure after an `await` does not refuse it and does not reach the exception handler. With an `Acknowledgement` argument the listener answers itself, but the failure does not reach the exception handler either. If the listener has to wait for something, write it as a generator, as shown in <<subscriberReactive, Reactive Types>>, or call an API that blocks, in a method that is not `async` and is annotated with `@ExecuteOn(TaskExecutors.BLOCKING)`.
+
 
 == Resource naming
 
