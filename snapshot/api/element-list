@@ -9,6 +9,10 @@ io.micronaut.gcp.function.http.jackson
 io.micronaut.gcp.http.client
 io.micronaut.gcp.info
 io.micronaut.gcp.logging
+io.micronaut.gcp.parametermanager
+io.micronaut.gcp.parametermanager.client
+io.micronaut.gcp.parametermanager.configuration
+io.micronaut.gcp.parametermanager.imports
 io.micronaut.gcp.pubsub.annotation
 io.micronaut.gcp.pubsub.bind
 io.micronaut.gcp.pubsub.configuration

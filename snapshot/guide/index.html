@@ -66,13 +66,15 @@
                                 
                                 <div class="toc-item" style="margin-left:0"><a href="#secretManager"><strong>10</strong><span>Google Cloud Secret Manager Support</span></a></div>
                                 
-                                <div class="toc-item" style="margin-left:0"><a href="#cloudStorage"><strong>11</strong><span>Google Cloud Storage Support</span></a></div>
+                                <div class="toc-item" style="margin-left:0"><a href="#parameterManager"><strong>11</strong><span>Google Cloud Parameter Manager Support</span></a></div>
                                 
-                                <div class="toc-item" style="margin-left:0"><a href="#gcpGuides"><strong>12</strong><span>Guides</span></a></div>
+                                <div class="toc-item" style="margin-left:0"><a href="#cloudStorage"><strong>12</strong><span>Google Cloud Storage Support</span></a></div>
                                 
-                                <div class="toc-item" style="margin-left:0"><a href="#breaks"><strong>13</strong><span>Breaking Changes</span></a></div>
+                                <div class="toc-item" style="margin-left:0"><a href="#gcpGuides"><strong>13</strong><span>Guides</span></a></div>
                                 
-                                <div class="toc-item" style="margin-left:0"><a href="#repository"><strong>14</strong><span>Repository</span></a></div>
+                                <div class="toc-item" style="margin-left:0"><a href="#breaks"><strong>14</strong><span>Breaking Changes</span></a></div>
+                                
+                                <div class="toc-item" style="margin-left:0"><a href="#repository"><strong>15</strong><span>Repository</span></a></div>
                                 
                             </div>
                         </div>
@@ -171,19 +173,27 @@
         
         <div class="toc-item" style="margin-left:10px" id="toc-item-pushTesting"><a href="#pushTesting"><strong>9.10</strong><span>Testing Push Subscribers</span></a></div>
         
+        <div class="toc-item" style="margin-left:10px" id="toc-item-pubsubDevMode"><a href="#pubsubDevMode"><strong>9.11</strong><span>Development mode</span></a></div>
+        
         <div class="toc-item" style="margin-left:0px" id="toc-item-secretManager"><a href="#secretManager"><strong>10</strong><span>Google Cloud Secret Manager Support</span></a></div>
         
         <div class="toc-item" style="margin-left:10px" id="toc-item-distributedConfiguration"><a href="#distributedConfiguration"><strong>10.1</strong><span>Distributed Configuration</span></a></div>
         
         <div class="toc-item" style="margin-left:10px" id="toc-item-secretManagerClient"><a href="#secretManagerClient"><strong>10.2</strong><span>Low-Level Secret Manager Client access</span></a></div>
         
-        <div class="toc-item" style="margin-left:0px" id="toc-item-cloudStorage"><a href="#cloudStorage"><strong>11</strong><span>Google Cloud Storage Support</span></a></div>
+        <div class="toc-item" style="margin-left:0px" id="toc-item-parameterManager"><a href="#parameterManager"><strong>11</strong><span>Google Cloud Parameter Manager Support</span></a></div>
         
-        <div class="toc-item" style="margin-left:0px" id="toc-item-gcpGuides"><a href="#gcpGuides"><strong>12</strong><span>Guides</span></a></div>
+        <div class="toc-item" style="margin-left:10px" id="toc-item-parameterManagerDistributedConfiguration"><a href="#parameterManagerDistributedConfiguration"><strong>11.1</strong><span>Distributed Configuration</span></a></div>
         
-        <div class="toc-item" style="margin-left:0px" id="toc-item-breaks"><a href="#breaks"><strong>13</strong><span>Breaking Changes</span></a></div>
+        <div class="toc-item" style="margin-left:10px" id="toc-item-parameterManagerClient"><a href="#parameterManagerClient"><strong>11.2</strong><span>Low-Level Parameter Manager Client access</span></a></div>
         
-        <div class="toc-item" style="margin-left:0px" id="toc-item-repository"><a href="#repository"><strong>14</strong><span>Repository</span></a></div>
+        <div class="toc-item" style="margin-left:0px" id="toc-item-cloudStorage"><a href="#cloudStorage"><strong>12</strong><span>Google Cloud Storage Support</span></a></div>
+        
+        <div class="toc-item" style="margin-left:0px" id="toc-item-gcpGuides"><a href="#gcpGuides"><strong>13</strong><span>Guides</span></a></div>
+        
+        <div class="toc-item" style="margin-left:0px" id="toc-item-breaks"><a href="#breaks"><strong>14</strong><span>Breaking Changes</span></a></div>
+        
+        <div class="toc-item" style="margin-left:0px" id="toc-item-repository"><a href="#repository"><strong>15</strong><span>Repository</span></a></div>
         
         </div>
     </div>
@@ -193,13 +203,13 @@
         <h1>Micronaut GCP</h1>
         <p></p>
         <p>Provides integration between Micronaut and Google Cloud Platform (GCP)</p>
-        <p><strong>Version:</strong> 6.2.1-SNAPSHOT </p>
+        <p><strong>Version:</strong> 6.3.0-SNAPSHOT </p>
     </div>
     
 <h1 id="introduction"><a class="anchor" href="#introduction"></a>1 Introduction</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/introduction.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/introduction.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -212,7 +222,7 @@
 <h1 id="setup"><a class="anchor" href="#setup"></a>2 Setting up GCP Support</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/setup.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/setup.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -331,17 +341,11 @@ runtime = [
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gcp.credentials.scopes</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">java.util.List</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The default scopes to associate with the application to access specific APIs.
- See &lt;a href="https://developers.google.com/identity/protocols/googlescopes"&gt;Google Scopes&lt;/a&gt; for a complete list.
- Leave this empty if you don&#8217;t need additional API access.</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gcp.credentials.location</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.String</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Sets the location to the service account credential key file.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gcp.credentials.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Allows disabling Google credentials configuration. This may be useful in situations where
+ you don&#8217;t want to authenticate despite having the Google Cloud SDK configured. Default value
+ is true.</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
@@ -351,11 +355,17 @@ runtime = [
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gcp.credentials.enabled</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Allows disabling Google credentials configuration. This may be useful in situations where
- you don&#8217;t want to authenticate despite having the Google Cloud SDK configured. Default value
- is true.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gcp.credentials.location</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sets the location to the service account credential key file.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gcp.credentials.scopes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">java.util.List</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The default scopes to associate with the application to access specific APIs.
+ See &lt;a href="https://developers.google.com/identity/protocols/googlescopes"&gt;Google Scopes&lt;/a&gt; for a complete list.
+ Leave this empty if you don&#8217;t need additional API access.</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
@@ -437,40 +447,11 @@ runtime = [
 <p>Once this is done, you can set the logging level for GCP library classes in the usual manner using SLF4J configuration.</p>
 </div>
 </div>
-<div class="sect2">
-<h3 id="_dependency_versions_with_maven">Dependency Versions with Maven</h3>
-<div class="paragraph">
-<p>The Google Cloud client libraries bring in versions of Guava and OpenTelemetry that have known vulnerabilities. Gradle builds get newer versions from Micronaut GCP. Maven does not apply the versions that a dependency manages for its own dependencies, so add at least these versions to your <code>pom.xml</code>:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependencyManagement&gt;
-  &lt;dependencies&gt;
-    &lt;dependency&gt;
-      &lt;groupId&gt;com.google.guava&lt;/groupId&gt;
-      &lt;artifactId&gt;guava&lt;/artifactId&gt;
-      &lt;version&gt;33.7.2-jre&lt;/version&gt;
-    &lt;/dependency&gt;
-    &lt;dependency&gt;
-      &lt;groupId&gt;io.opentelemetry&lt;/groupId&gt;
-      &lt;artifactId&gt;opentelemetry-bom&lt;/artifactId&gt;
-      &lt;version&gt;1.67.0&lt;/version&gt;
-      &lt;type&gt;pom&lt;/type&gt;
-      &lt;scope&gt;import&lt;/scope&gt;
-    &lt;/dependency&gt;
-  &lt;/dependencies&gt;
-&lt;/dependencyManagement&gt;</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Put them before any other BOM that you import. The first BOM to declare a version decides it.</p>
-</div>
-</div>
 
 <h1 id="releaseHistory"><a class="anchor" href="#releaseHistory"></a>3 Release History</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/releaseHistory.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/releaseHistory.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -486,7 +467,7 @@ runtime = [
 <h1 id="logging"><a class="anchor" href="#logging"></a>4 Google Cloud Logging Support</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/logging.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/logging.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -690,7 +671,7 @@ The environment detection executes a HTTP request to the Google Cloud metadata s
 <h1 id="tracing"><a class="anchor" href="#tracing"></a>5 Stackdriver Trace</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/tracing.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/tracing.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -840,7 +821,7 @@ See the guide for <a href="https://guides.micronaut.io/latest/micronaut-cloud-tr
 <h1 id="authorizingClients"><a class="anchor" href="#authorizingClients"></a>6 Authorizing HTTP Clients</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/authorizingClients.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/authorizingClients.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -952,7 +933,7 @@ patterns = ["/foo/**", "/bar/**"]</code></pre>
 <h1 id="cloudFunction"><a class="anchor" href="#cloudFunction"></a>7 Cloud Function Support</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/cloudFunction.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/cloudFunction.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -965,7 +946,7 @@ patterns = ["/foo/**", "/bar/**"]</code></pre>
 <h2 id="simpleFunctions"><a class="anchor" href="#simpleFunctions"></a>7.1 Simple Functions</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/cloudFunction/simpleFunctions.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/cloudFunction/simpleFunctions.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -1297,7 +1278,7 @@ Functions require a no argument constructor hence you must use field injection (
 <h2 id="httpFunctions"><a class="anchor" href="#httpFunctions"></a>7.2 HTTP Functions</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/cloudFunction/httpFunctions.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/cloudFunction/httpFunctions.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -1502,7 +1483,7 @@ See the guide for <a href="https://guides.micronaut.io/latest/micronaut-google-c
 <h2 id="cloudEventsFunctions"><a class="anchor" href="#cloudEventsFunctions"></a>7.3 CloudEvents Functions</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/cloudFunction/cloudEventsFunctions.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/cloudFunction/cloudEventsFunctions.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -1569,7 +1550,7 @@ A Google Cloud Function needs a Java entry point class that the Functions Framew
 <h1 id="cloudRun"><a class="anchor" href="#cloudRun"></a>8 Google Cloud Run</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/cloudRun.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/cloudRun.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -1585,7 +1566,7 @@ A Google Cloud Function needs a Java entry point class that the Functions Framew
 <h1 id="pubsub"><a class="anchor" href="#pubsub"></a>9 Google Cloud Pub/Sub Support</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -1596,7 +1577,7 @@ A Google Cloud Function needs a Java entry point class that the Functions Framew
 <h2 id="pubsubIntroduction"><a class="anchor" href="#pubsubIntroduction"></a>9.1 Introduction</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/pubsubIntroduction.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/pubsubIntroduction.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -1625,7 +1606,7 @@ The project does not attempt to create any of the resources in Google Cloud such
 <h2 id="quickstart"><a class="anchor" href="#quickstart"></a>9.2 Quickstart</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/quickstart.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/quickstart.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -2048,7 +2029,7 @@ class AnimalListener {
 <h2 id="pubsubProperties"><a class="anchor" href="#pubsubProperties"></a>9.3 Pub/Sub configuration Properties</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/pubsubProperties.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/pubsubProperties.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -2090,6 +2071,18 @@ See <a href="{apimicronaut}scheduling/executor/ExecutorConfiguration.html">Execu
 </thead>
 <tbody>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gcp.pubsub.keep-alive-interval-minutes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How often to ping the server to keep the channel alive. Default: 5 minutes.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gcp.pubsub.nack-on-shutdown</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">nack on shutdown configuration</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>gcp.pubsub.publishing-executor</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.String</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">the name of the publishing executor</p></td>
@@ -2102,21 +2095,9 @@ See <a href="{apimicronaut}scheduling/executor/ExecutorConfiguration.html">Execu
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gcp.pubsub.keep-alive-interval-minutes</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">int</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">How often to ping the server to keep the channel alive. Default: 5 minutes.</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>gcp.pubsub.topic-endpoint</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">java.lang.String</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">endpoint</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gcp.pubsub.nack-on-shutdown</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">boolean</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">nack on shutdown configuration</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 </tbody>
@@ -2125,7 +2106,7 @@ See <a href="{apimicronaut}scheduling/executor/ExecutorConfiguration.html">Execu
 <h2 id="producer"><a class="anchor" href="#producer"></a>9.4 Pub/Sub Publishers</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/producer.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/producer.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -2390,7 +2371,7 @@ interface MultipleProjectClient {
 <h2 id="publisherContentType"><a class="anchor" href="#publisherContentType"></a>9.4.1 Content-Type and message serialization</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/producer/publisherContentType.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/producer/publisherContentType.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -2569,7 +2550,7 @@ interface CustomSerDesClient {
 <h2 id="publisherHeaders"><a class="anchor" href="#publisherHeaders"></a>9.4.2 Message Headers</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/producer/publisherHeaders.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/producer/publisherHeaders.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -2685,7 +2666,7 @@ import io.micronaut.messaging.annotation.MessageHeader;
 <h2 id="publisherProperties"><a class="anchor" href="#publisherProperties"></a>9.4.3 Publisher properties</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/producer/publisherProperties.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/producer/publisherProperties.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -3003,7 +2984,7 @@ flattened at <code>PubSubConfigurationProperties</code> level, and it&#8217;s in
 <h2 id="messageId"><a class="anchor" href="#messageId"></a>9.4.4 Retrieving message Ids (broker acknowledge)</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/producer/messageId.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/producer/messageId.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -3144,7 +3125,7 @@ interface CustomReturnClient {
 <h2 id="ordering"><a class="anchor" href="#ordering"></a>9.5 Restricting locations and message ordering</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/ordering.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/ordering.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -3385,7 +3366,7 @@ class OrderService {
 <h2 id="pullConsumer"><a class="anchor" href="#pullConsumer"></a>9.6 Receiving messages via @PubSubListener methods</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/pullConsumer.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/pullConsumer.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -3610,7 +3591,7 @@ When publishing to a different project, make sure your service account has the p
 <h2 id="subscriberContentType"><a class="anchor" href="#subscriberContentType"></a>9.6.1 Content-Type and message deserialization</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/pullConsumer/subscriberContentType.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/pullConsumer/subscriberContentType.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -4013,7 +3994,7 @@ class ContentTypePushSubscriber {
 <h2 id="subscriberReactive"><a class="anchor" href="#subscriberReactive"></a>9.6.2 Receiving and Returning Reactive Types</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/pullConsumer/subscriberReactive.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/pullConsumer/subscriberReactive.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -4402,7 +4383,7 @@ class ReactivePushSubscriber {
 <h2 id="subscriberHeaders"><a class="anchor" href="#subscriberHeaders"></a>9.6.3 Message Headers</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/pullConsumer/subscriberHeaders.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/pullConsumer/subscriberHeaders.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -4499,7 +4480,7 @@ class CustomHeaderSubscriber {
 <h2 id="subscriberProperties"><a class="anchor" href="#subscriberProperties"></a>9.6.4 Pull Subscriber properties</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/pullConsumer/subscriberProperties.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/pullConsumer/subscriberProperties.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -4718,7 +4699,7 @@ class CustomConfigurationSubscriber {
 <h2 id="pushConfiguration"><a class="anchor" href="#pushConfiguration"></a>9.6.5 Push Subscriber configuration</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/pushConfiguration.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/pushConfiguration.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -4766,7 +4747,7 @@ class CustomConfigurationSubscriber {
 <h2 id="messageAcknowledge"><a class="anchor" href="#messageAcknowledge"></a>9.6.6 Handling message acknowledgement</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/pullConsumer/messageAcknowledge.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/pullConsumer/messageAcknowledge.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -5154,7 +5135,7 @@ class AcknowledgementPushSubscriber {
 <h2 id="errorHandling"><a class="anchor" href="#errorHandling"></a>9.6.7 Consumer error handling</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/pullConsumer/errorHandling.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/pullConsumer/errorHandling.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -5341,7 +5322,7 @@ class ErrorHandlingSubscriber implements PubSubMessageReceiverExceptionHandler {
 <h2 id="customParameter"><a class="anchor" href="#customParameter"></a>9.6.8 Custom Parameter Binding</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/pullConsumer/customParameter.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/pullConsumer/customParameter.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -5676,7 +5657,7 @@ class CustomBindingSubscriber {
 <h2 id="serdes"><a class="anchor" href="#serdes"></a>9.7 Message Serialization/Deserialization (SerDes)</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/serdes.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/serdes.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -5908,7 +5889,7 @@ class JavaMessageSerDes implements PubSubMessageSerDes {
 <h2 id="executors"><a class="anchor" href="#executors"></a>9.8 Configuring Thread pools</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/executors.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/executors.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -6008,7 +5989,7 @@ nThreads = 32</code></pre>
 <h2 id="emulator"><a class="anchor" href="#emulator"></a>9.9 Using Google Cloud Pub/Sub emulator</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/emulator.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/emulator.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -6047,7 +6028,7 @@ Make sure that you also set <code>GCP_PROJECT_ID</code> to be the same as the pr
 <h2 id="pushTesting"><a class="anchor" href="#pushTesting"></a>9.10 Testing Push Subscribers</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/pubsub/pushTesting.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/pushTesting.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -6213,10 +6194,48 @@ class ContentTypePushSubscriberSpec extends Specification implements TestPropert
 </table>
 </div>
 
+<h2 id="pubsubDevMode"><a class="anchor" href="#pubsubDevMode"></a>9.11 Development mode</h2>
+
+<div class='contribute-btn'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/pubsub/pubsubDevMode.adoc"'>
+        <i class='fa fa-pencil-square-o'></i> Improve this doc
+    </button>
+</div>
+
+
+<div class="paragraph">
+<p>In development mode, when the application restarts after a change, the Pub/Sub module keeps what is expensive to create for the next generation:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The <code>TransportChannelProvider</code> named <code>pubsub</code>, and with the emulator (<code>pubsub.emulator.host</code>) the gRPC channel to it, which the publishers and subscribers share.</p>
+</li>
+<li>
+<p>The <code>CredentialsProvider</code> named <code>pubsub</code> and the <code>GoogleCredentials</code> it holds, with the access token they cached.</p>
+</li>
+<li>
+<p>The publishers of the <code>@PubSubClient</code> methods, each with its gRPC channel, and the executor services they run on (<code>gcp.pubsub.publishing-executor</code> and each <code>gcp.pubsub.publisher.*.executor</code>). A message is serialized by each generation before it reaches the publisher, so a publisher holds nothing of the application. A publisher no client method of a generation used is shut down as that generation stops.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A change under <code>gcp</code>, of <code>pubsub.emulator</code> or of the executors (<code>micronaut.executors</code>) releases them: the next generation creates them again from the new configuration, and the released publishers and channel of the emulator are shut down. The credentials alone are released by a change under <code>gcp.credentials</code>. Nothing is kept when it was built from a bean of the application, such as a <code>TransportChannelProvider</code>, a <code>CredentialsProvider</code> or a <code>PublisherFactory</code> the application defines, nor are the credentials kept when they request their tokens through the Micronaut HTTP client (<code>gcp.credentials.use-http-client</code>).</p>
+</div>
+<div class="paragraph">
+<p>The subscribers of the <code>@PubSubListener</code> methods run the application&#8217;s code, so they are not kept. As a generation stops, its subscribers stop, and the next generation subscribes again on the kept channel and executors. A subscriber that stops processes the messages it has already received, and acknowledges them, before it terminates, so that the next generation receives only the messages that follow; with <code>gcp.pubsub.nack-on-shutdown</code> set, it nacks those it has not started to process instead, and Pub/Sub redelivers them to the next generation. A message that was received but neither acknowledged nor nacked when the subscriber terminated is redelivered once its acknowledgement deadline expires. Push subscriptions are removed from the push handler in the same way.</p>
+</div>
+<div class="paragraph">
+<p>In place of a restart, a change of a <code>@PubSubListener</code> class stops its subscribers and subscribes again on the same channel, and a change of a serializer, an argument binder or a <code>@PubSubClient</code> recreates the registries and the client advice, which keep the publishers.</p>
+</div>
+<div class="paragraph">
+<p>These changes in place restart the subscribers, and so they are applied only when the subscriber factory and the push handler that registered the subscribers can remove them: the default ones can. A <code>SubscriberFactory</code> or <code>PushSubscriberHandler</code> of the application, a subclass of the default factory included, declares that it removes them by implementing <code>removeSubscriber</code> and returning <code>true</code> from <code>supportsSubscriberRemoval</code>. Otherwise its subscribers are kept as they are, and a change of a listener, a serializer, an argument binder or a <code>@PubSubClient</code> takes effect when the application next restarts.</p>
+</div>
+
 <h1 id="secretManager"><a class="anchor" href="#secretManager"></a>10 Google Cloud Secret Manager Support</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/secretManager.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/secretManager.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -6262,7 +6281,7 @@ runtime = [
 <h2 id="distributedConfiguration"><a class="anchor" href="#distributedConfiguration"></a>10.1 Distributed Configuration</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/secretManager/distributedConfiguration.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/secretManager/distributedConfiguration.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -6292,57 +6311,11 @@ Make sure you have configured credentials following the <a href="#setup">Setting
 <div class="paragraph">
 <p>Store a configuration payload such as YAML, JSON, or properties in a Secret Manager secret. Secret Manager does not keep file extensions, so the importer either uses the configured <code>format</code> or defaults to YAML-style parsing for extensionless secrets.</p>
 </div>
-<div class="openblock">
-<div class="content">
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.config.import=gcp-secret-manager://application?project-id=my-gcp-project</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
+<div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
   config:
     import: gcp-secret-manager://application?project-id=my-gcp-project</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.config]
-import = "gcp-secret-manager://application?project-id=my-gcp-project"</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
-  config {
-    'import' = "gcp-secret-manager://application?project-id=my-gcp-project"
-  }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
-  micronaut {
-    config {
-      import = "gcp-secret-manager://application?project-id=my-gcp-project"
-    }
-  }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
-  "micronaut": {
-    "config": {
-      "import": "gcp-secret-manager://application?project-id=my-gcp-project"
-    }
-  }
-}</code></pre>
-</div>
-</div>
 </div>
 </div>
 <div class="paragraph">
@@ -6351,57 +6324,9 @@ import = "gcp-secret-manager://application?project-id=my-gcp-project"</code></pr
 <div class="paragraph">
 <p>When you use the scalar connection-string form, you can pass additional importer options as query parameters:</p>
 </div>
-<div class="openblock">
+<div class="listingblock">
 <div class="content">
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.config.import=gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
-  config:
-    import: "gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path"</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.config]
-import = "gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path"</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
-  config {
-    'import' = "gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path"
-  }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
-  micronaut {
-    config {
-      import = "gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path"
-    }
-  }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
-  "micronaut": {
-    "config": {
-      "import": "gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path"
-    }
-  }
-}</code></pre>
-</div>
-</div>
+<pre class="highlightjs highlight"><code class="language-none hljs">micronaut.config.import=gcp-secret-manager://application?project-id=my-gcp-project&amp;credentials-location=credentials-file-path</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -6415,17 +6340,7 @@ import = "gcp-secret-manager://application?project-id=my-gcp-project&amp;credent
 <div class="paragraph">
 <p>If you need to pass extra options such as credentials, project id, or regional location, use the structured import form:</p>
 </div>
-<div class="openblock">
-<div class="content">
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.config.import.provider=gcp-secret-manager
-micronaut.config.import.path=application
-micronaut.config.import.project-id=my-gcp-project
-micronaut.config.import.format=yml</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
+<div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
   config:
@@ -6434,63 +6349,6 @@ micronaut.config.import.format=yml</code></pre>
       path: application
       project-id: my-gcp-project
       format: yml</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.config.import]
-provider = "gcp-secret-manager"
-path = "application"
-project-id = "my-gcp-project"
-format = "yml"</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
-  config {
-    'import' {
-      provider = "gcp-secret-manager"
-      path = "application"
-      projectId = "my-gcp-project"
-      format = "yml"
-    }
-  }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
-  micronaut {
-    config {
-      import {
-        provider = "gcp-secret-manager"
-        path = "application"
-        project-id = "my-gcp-project"
-        format = "yml"
-      }
-    }
-  }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
-  "micronaut": {
-    "config": {
-      "import": {
-        "provider": "gcp-secret-manager",
-        "path": "application",
-        "project-id": "my-gcp-project",
-        "format": "yml"
-      }
-    }
-  }
-}</code></pre>
-</div>
-</div>
 </div>
 </div>
 <div class="paragraph">
@@ -6590,75 +6448,17 @@ format = "yml"</code></pre>
 <div class="paragraph">
 <p>Example using scalar connection-string form:</p>
 </div>
-<div class="openblock">
-<div class="content">
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.config.import=gcp-secret-manager://application?project-id=my-gcp-project&amp;retry-attempts=5&amp;retry-delay=1s&amp;retry-multiplier=1.5</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
+<div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
   config:
     import: gcp-secret-manager://application?project-id=my-gcp-project&amp;retry-attempts=5&amp;retry-delay=1s&amp;retry-multiplier=1.5</code></pre>
 </div>
 </div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.config]
-import = "gcp-secret-manager://application?project-id=my-gcp-project&amp;retry-attempts=5&amp;retry-delay=1s&amp;retry-multiplier=1.5"</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
-  config {
-    'import' = "gcp-secret-manager://application?project-id=my-gcp-project&amp;retry-attempts=5&amp;retry-delay=1s&amp;retry-multiplier=1.5"
-  }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
-  micronaut {
-    config {
-      import = "gcp-secret-manager://application?project-id=my-gcp-project&amp;retry-attempts=5&amp;retry-delay=1s&amp;retry-multiplier=1.5"
-    }
-  }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
-  "micronaut": {
-    "config": {
-      "import": "gcp-secret-manager://application?project-id=my-gcp-project&amp;retry-attempts=5&amp;retry-delay=1s&amp;retry-multiplier=1.5"
-    }
-  }
-}</code></pre>
-</div>
-</div>
-</div>
-</div>
 <div class="paragraph">
 <p>Example using structured form:</p>
 </div>
-<div class="openblock">
-<div class="content">
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.config.import.provider=gcp-secret-manager
-micronaut.config.import.path=application
-micronaut.config.import.project-id=my-gcp-project
-micronaut.config.import.retry-attempts=5
-micronaut.config.import.retry-delay=1s
-micronaut.config.import.retry-max-delay=30s</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
+<div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
   config:
@@ -6671,71 +6471,6 @@ micronaut.config.import.retry-max-delay=30s</code></pre>
       retry-max-delay: 30s</code></pre>
 </div>
 </div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.config.import]
-provider = "gcp-secret-manager"
-path = "application"
-project-id = "my-gcp-project"
-retry-attempts = 5
-retry-delay = "1s"
-retry-max-delay = "30s"</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
-  config {
-    'import' {
-      provider = "gcp-secret-manager"
-      path = "application"
-      projectId = "my-gcp-project"
-      retryAttempts = 5
-      retryDelay = "1s"
-      retryMaxDelay = "30s"
-    }
-  }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
-  micronaut {
-    config {
-      import {
-        provider = "gcp-secret-manager"
-        path = "application"
-        project-id = "my-gcp-project"
-        retry-attempts = 5
-        retry-delay = "1s"
-        retry-max-delay = "30s"
-      }
-    }
-  }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
-  "micronaut": {
-    "config": {
-      "import": {
-        "provider": "gcp-secret-manager",
-        "path": "application",
-        "project-id": "my-gcp-project",
-        "retry-attempts": 5,
-        "retry-delay": "1s",
-        "retry-max-delay": "30s"
-      }
-    }
-  }
-}</code></pre>
-</div>
-</div>
-</div>
-</div>
 </div>
 </div>
 <div class="sect1">
@@ -6744,17 +6479,7 @@ retry-max-delay = "30s"</code></pre>
 <div class="paragraph">
 <p>To comply with data residency requirements, you can point the importer at a regional secret by setting <code>location</code> in the import declaration:</p>
 </div>
-<div class="openblock">
-<div class="content">
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.config.import.provider=gcp-secret-manager
-micronaut.config.import.path=application
-micronaut.config.import.project-id=my-gcp-project
-micronaut.config.import.location=us-central1</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
+<div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
   config:
@@ -6763,63 +6488,6 @@ micronaut.config.import.location=us-central1</code></pre>
       path: application
       project-id: my-gcp-project
       location: us-central1</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.config.import]
-provider = "gcp-secret-manager"
-path = "application"
-project-id = "my-gcp-project"
-location = "us-central1"</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
-  config {
-    'import' {
-      provider = "gcp-secret-manager"
-      path = "application"
-      projectId = "my-gcp-project"
-      location = "us-central1"
-    }
-  }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
-  micronaut {
-    config {
-      import {
-        provider = "gcp-secret-manager"
-        path = "application"
-        project-id = "my-gcp-project"
-        location = "us-central1"
-      }
-    }
-  }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock multi-language-sample">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
-  "micronaut": {
-    "config": {
-      "import": {
-        "provider": "gcp-secret-manager",
-        "path": "application",
-        "project-id": "my-gcp-project",
-        "location": "us-central1"
-      }
-    }
-  }
-}</code></pre>
-</div>
-</div>
 </div>
 </div>
 </div>
@@ -6886,7 +6554,7 @@ location = "us-central1"</code></pre>
 <h2 id="secretManagerClient"><a class="anchor" href="#secretManagerClient"></a>10.2 Low-Level Secret Manager Client access</h2>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/secretManager/secretManagerClient.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/secretManager/secretManagerClient.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -7250,10 +6918,951 @@ See the guide for <a href="https://guides.micronaut.io/latest/micronaut-cloud-se
 </div>
 </div>
 
-<h1 id="cloudStorage"><a class="anchor" href="#cloudStorage"></a>11 Google Cloud Storage Support</h1>
+<h1 id="parameterManager"><a class="anchor" href="#parameterManager"></a>11 Google Cloud Parameter Manager Support</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/cloudStorage.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/parameterManager.adoc"'>
+        <i class='fa fa-pencil-square-o'></i> Improve this doc
+    </button>
+</div>
+
+
+<div class="paragraph">
+<p>Google Cloud <a href="https://docs.cloud.google.com/secret-manager/parameter-manager/docs/overview">Parameter Manager</a> is an
+extension of the Secret Manager service that provides a centralized way to store and manage configuration values for
+your workloads. Parameters are configuration variables, typically key-value pairs, that control how an application
+functions.</p>
+</div>
+<div class="paragraph">
+<p>To enable Google Cloud Parameter Manager support in an existing project, add the following dependency to your
+build configuration:</p>
+</div>
+<div class="paragraph">
+<p>        <div class="listingblock multi-language-sample">
+<div class="title"></div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="gradle">implementation(<span class="hljs-string">"io.micronaut.gcp:micronaut-gcp-parameter-manager")</span></code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="maven">&lt;dependency&gt;
+    &lt;groupId&gt;io.micronaut.gcp&lt;/groupId&gt;
+    &lt;artifactId&gt;micronaut-gcp-parameter-manager&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title"></div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="pyronaut">[tool.pyronaut.dependencies]
+runtime = [
+    <span class="hljs-string">"io.micronaut.gcp:micronaut-gcp-parameter-manager"</span>,
+]</code></pre>
+</div>
+</div>
+</p>
+</div>
+<div class="paragraph">
+<p>For configuration files stored in Parameter Manager, prefer <code>micronaut.config.import</code> with the Google Parameter Manager importer. For direct runtime parameter access from application code, inject <code>ParameterManagerClient</code> or use <a href="../api/io/micronaut/gcp/parametermanager/client/ParameterManagerAccessClient.html">ParameterManagerAccessClient</a>.</p>
+</div>
+
+<h2 id="parameterManagerDistributedConfiguration"><a class="anchor" href="#parameterManagerDistributedConfiguration"></a>11.1 Distributed Configuration</h2>
+
+<div class='contribute-btn'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/parameterManager/parameterManagerDistributedConfiguration.adoc"'>
+        <i class='fa fa-pencil-square-o'></i> Improve this doc
+    </button>
+</div>
+
+
+<div class="paragraph">
+<p>You can use <a href="https://docs.micronaut.io/latest/guide/index.html#distributedConfiguration">Distributed Configuration</a> with Google Cloud Parameter Manager by importing specific parameters through <code>micronaut.config.import</code>.</p>
+</div>
+<div class="paragraph">
+<p>This is the preferred approach for new applications because it avoids bootstrap-specific wiring and makes each imported parameter explicit.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Make sure you have configured credentials following the <a href="#setup">Setting up GCP</a> section, and that the configured identity can read the target parameters. If you need more information, see the official <a href="https://docs.cloud.google.com/secret-manager/parameter-manager/docs/access-control">Parameter Manager access control</a> documentation.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect1">
+<h2 id="_importing_a_configuration_parameter">Importing a configuration parameter</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Store a configuration payload such as YAML, JSON, or properties in a Parameter Manager parameter. Parameter Manager does not keep file extensions, so the importer either uses the configured <code>format</code> or defaults to YAML-style parsing for extensionless parameters.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
+  config:
+    import: gcp-parameter-manager://application?project-id=my-gcp-project&amp;version=1</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The importer renders the parameter version at startup and publishes it as a Micronaut property source. See <a href="#parameterManagerParametersResolution">Parameters Resolution</a> below for how secret references inside a parameter are handled.</p>
+</div>
+<div class="paragraph">
+<p>When you use the scalar connection-string form, you can pass additional importer options as query parameters:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">micronaut.config.import=gcp-parameter-manager://application?project-id=my-gcp-project&amp;version=1&amp;credentials-location=credentials-file-path</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In that form, <code>credentials-location</code> maps directly to the importer option of the same name. Inline <code>encoded-key</code> is not accepted in import declarations, in either the scalar or the structured form. If neither credential option is supplied, the importer falls back to the global <code>gcp.credentials</code> settings and then to Application Default Credentials.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_structured_import_declarations">Structured import declarations</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>If you need to pass extra options such as credentials, project id, or regional location, use the structured import form:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
+  config:
+    import:
+      provider: gcp-parameter-manager
+      path: application
+      project-id: my-gcp-project
+      version: 1
+      format: yml</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Supported importer options are:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Option</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>path</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The parameter name to import</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>project-id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Google Cloud project containing the parameter</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>version</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The parameter version to import; defaults to <code>latest</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>format</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Explicit payload format such as <code>yml</code>, <code>yaml</code>, <code>json</code>, or <code>properties</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>location</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Regional Parameter Manager location for regional parameters</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>credentials-location</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Path to a service account credentials file used only for this import</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>optional</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Marks the import as optional</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>When <code>credentials-location</code> is absent, the importer falls back to the global <code>gcp.credentials</code> settings and then to Google Application Default Credentials, using the same resolution order described in the <a href="#setup">Setting up GCP</a> section.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Inline <code>encoded-key</code> values are rejected because Micronaut exposes import declarations in environment metadata. To supply a service account key, set <code>gcp.credentials.encoded-key</code> globally, or use <code>credentials-location</code> for a single import.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_retry_options">Retry options</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>gcp-parameter-manager</code> imports also support the standard retry options provided by <code>RetryablePropertySourceImporter</code>. These options work with both scalar connection-string imports and structured import declarations.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Option</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>retry-attempts</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of attempts</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>retry-count</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Alias for <code>retry-attempts</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>retry-delay</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delay between attempts</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>retry-max-delay</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum overall retry delay</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>retry-multiplier</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delay multiplier applied between attempts</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>retry-jitter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Jitter factor from <code>0.0</code> to <code>1.0</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Example using scalar connection-string form:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
+  config:
+    import: gcp-parameter-manager://application?project-id=my-gcp-project&amp;version=1&amp;retry-attempts=5&amp;retry-delay=1s&amp;retry-multiplier=1.5</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Example using structured form:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
+  config:
+    import:
+      provider: gcp-parameter-manager
+      path: application
+      project-id: my-gcp-project
+      version: 1
+      retry-attempts: 5
+      retry-delay: 1s
+      retry-max-delay: 30s</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_regional_imports">Regional imports</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To comply with data residency requirements, you can point the importer at a regional parameter by setting <code>location</code> in the import declaration:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
+  config:
+    import:
+      provider: gcp-parameter-manager
+      path: application
+      project-id: my-gcp-project
+      version: 1
+      location: us-central1</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="parameterManagerParametersResolution">Parameters Resolution</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The framework uses the <a href="https://docs.cloud.google.com/secret-manager/parameter-manager/docs/render-parameter-version">render functionality</a> when reading parameters. This allows parameter versions to reference secrets stored in Google Cloud Secret Manager.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+If a parameter references a Secret Manager secret, the specific parameter must also be granted the Secret Manager Secret Accessor role for that secret. Refer to the official <a href="https://docs.cloud.google.com/secret-manager/parameter-manager/docs/reference-secrets-in-parameter">Reference Secrets in Parameter</a> guide for more details.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Because imports are required by default, a parameter whose secret reference cannot be resolved (missing secret, or missing <code>roles/secretmanager.secretAccessor</code> on it) fails application startup rather than loading with a missing property. Add <code>optional: true</code> to the import declaration if you want startup to continue without it instead.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_legacy_bootstrap_integration">Legacy bootstrap integration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The older bootstrap/config-client based integration remains available for existing applications. Unlike Secret Manager, it has no default parameter name resolution&#8201;&#8212;&#8201;you must explicitly whitelist every parameter through <code>custom-configs</code> or <code>keys</code>, each given as a <code>&lt;parameter-name&gt;/&lt;parameter-version&gt;</code> pair. The version may be omitted, in which case <code>latest</code> is used, the same as for <code>micronaut.config.import</code>.</p>
+</div>
+<div class="paragraph">
+<p>For new development, prefer <code>micronaut.config.import</code>. Use the bootstrap configuration path only when you need this legacy resolution behavior.</p>
+</div>
+<div class="openblock">
+<div class="title">bootstrap configuration</div>
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">micronaut.application.name=sample-app
+micronaut.config-client.enabled=true</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">micronaut:
+  application:
+    name: sample-app
+  config-client:
+    enabled: true</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[micronaut.application]
+name = "sample-app"
+
+[micronaut.config-client]
+enabled = true</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">micronaut {
+  application {
+    name = "sample-app"
+  }
+  configClient {
+    enabled = true
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  micronaut {
+    application {
+      name = "sample-app"
+    }
+    config-client {
+      enabled = true
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "micronaut": {
+    "application": {
+      "name": "sample-app"
+    },
+    "config-client": {
+      "enabled": true
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+The service account used by your application must have permission to read parameters. See the official <a href="https://docs.cloud.google.com/secret-manager/parameter-manager/docs/access-control">Parameter Manager access control</a> documentation.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_regional_parameters_legacy">Regional parameters (legacy)</h3>
+<div class="paragraph">
+<p>Set <code>gcp.parameter-manager.location</code> to use the bootstrap client against a regional endpoint:</p>
+</div>
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">gcp.parameter-manager.location=us-east1</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">gcp:
+  parameter-manager:
+    location: us-east1</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[gcp.parameter-manager]
+location = "us-east1"</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">gcp {
+  parameterManager {
+    location = "us-east1"
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  gcp {
+    parameter-manager {
+      location = "us-east1"
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "gcp": {
+    "parameter-manager": {
+      "location": "us-east1"
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_custom_configuration_files">Custom configuration files</h3>
+<div class="paragraph">
+<p><code>custom-configs</code> loads a parameter&#8217;s content as a configuration file (<code>yaml</code>, <code>json</code>, or <code>properties</code>), merging its keys directly into the environment:</p>
+</div>
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">gcp.parameter-manager.custom-configs[0]=my-first-config/v1
+gcp.parameter-manager.custom-configs[1]=my-second-config/v1</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">gcp:
+  parameter-manager:
+    custom-configs:
+      - my-first-config/v1
+      - my-second-config/v1</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[gcp.parameter-manager]
+custom-configs = ["my-first-config/v1", "my-second-config/v1"]</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">gcp {
+  parameterManager {
+    customConfigs = ["my-first-config/v1", "my-second-config/v1"]
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  gcp {
+    parameter-manager {
+      custom-configs = ["my-first-config/v1", "my-second-config/v1"]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "gcp": {
+    "parameter-manager": {
+      "custom-configs": ["my-first-config/v1", "my-second-config/v1"]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Entries under <code>custom-configs</code> must be valid configuration files, not individual key/value entries.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_keyvalue_parameters">Key/value parameters</h3>
+<div class="paragraph">
+<p><code>keys</code> loads a parameter&#8217;s raw content as a single string value, rather than parsing it as a config file&#8201;&#8212;&#8201;useful for a parameter that stores something like a <code>DB_PASSWORD</code>:</p>
+</div>
+<div class="openblock">
+<div class="content">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">gcp.parameter-manager.keys[0]=DB_PASSWORD/newVersion
+gcp.parameter-manager.keys[1]=dbUser/otherVersion</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">gcp:
+  parameter-manager:
+    keys:
+      - DB_PASSWORD/newVersion
+      - dbUser/otherVersion</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[gcp.parameter-manager]
+keys = ["DB_PASSWORD/newVersion", "dbUser/otherVersion"]</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy-config hljs" data-lang="groovy-config">gcp {
+  parameterManager {
+    keys = ["DB_PASSWORD/newVersion", "dbUser/otherVersion"]
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-hocon hljs" data-lang="hocon">{
+  gcp {
+    parameter-manager {
+      keys = ["DB_PASSWORD/newVersion", "dbUser/otherVersion"]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json-config hljs" data-lang="json-config">{
+  "gcp": {
+    "parameter-manager": {
+      "keys": ["DB_PASSWORD/newVersion", "dbUser/otherVersion"]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>A name without a version, such as <code>DB_PASSWORD</code>, loads the <code>latest</code> version. A trailing slash, such as <code>DB_PASSWORD/</code>, is an error.</p>
+</div>
+<div class="paragraph">
+<p>The value is used exactly as stored: embedded newlines and surrounding whitespace are kept. A trailing newline added when the value was stored, for example with <code>echo</code>, becomes part of the value, so store secrets without one.</p>
+</div>
+<div class="paragraph">
+<p>Keys are exposed in the environment under a <code>pm.</code> prefix, converted to dotted-lowercase form:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Parameter name/version</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resolved property</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DB_PASSWORD/newVersion</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pm.db.password</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dbUser/otherVersion</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pm.db.user</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_parameter_versioning">Parameter Versioning</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Google Cloud Parameter Manager supports <a href="https://docs.cloud.google.com/secret-manager/parameter-manager/docs/list-parameter-versions">parameter versioning</a>. Parameter Manager imports default to <code>latest</code> when no <code>version</code> is given. Set an explicit <code>version</code> to pin an import to a specific parameter version.</p>
+</div>
+</div>
+</div>
+
+<h2 id="parameterManagerClient"><a class="anchor" href="#parameterManagerClient"></a>11.2 Low-Level Parameter Manager Client access</h2>
+
+<div class='contribute-btn'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/parameterManager/parameterManagerClient.adoc"'>
+        <i class='fa fa-pencil-square-o'></i> Improve this doc
+    </button>
+</div>
+
+
+<div class="sect1">
+<h2 id="_accessing_parameter_manager_via_client_libraries">Accessing Parameter Manager via Client Libraries</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_google_cloud_java_client">Google Cloud Java Client</h3>
+<div class="paragraph">
+<p>If your application needs direct access to <a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-parametermanager/latest/overview">Google Cloud Parameter Manager</a>,
+Micronaut exposes a bean of type <a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-parametermanager/latest/com.google.cloud.parametermanager.v1.ParameterManagerClient">ParameterManagerClient</a>,
+which can be injected and used to interact with Parameter Manager using the official Google Cloud Java SDK.</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">import com.google.cloud.parametermanager.v1.ParameterManagerClient;
+import com.google.cloud.parametermanager.v1.ParameterVersion;
+import com.google.cloud.parametermanager.v1.ParameterVersionName;
+import io.micronaut.context.event.StartupEvent;
+import io.micronaut.runtime.event.annotation.EventListener;
+
+public final class GoogleClientExample {
+
+    private final ParameterManagerClient client;
+
+    public GoogleClientExample(ParameterManagerClient client) { // <b class="conum">(1)</b>
+        this.client = client;
+    }
+
+    @EventListener
+    public void onStartup(StartupEvent event) {
+        ParameterVersion parameterVersion = client.getParameterVersion(ParameterVersionName.of("my-project", "global", "parameterName", "parameterVersion"));
+        String parameter = parameterVersion.getPayload().getData().toStringUtf8();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">import com.google.cloud.parametermanager.v1.ParameterManagerClient
+import com.google.cloud.parametermanager.v1.ParameterVersionName
+import io.micronaut.context.event.StartupEvent
+import io.micronaut.runtime.event.annotation.EventListener
+
+class GoogleClientExample(private val client: ParameterManagerClient) { // <b class="conum">(1)</b>
+    @EventListener
+    fun onStartup(event: StartupEvent) {
+        val parameterVersion = client.getParameterVersion(
+            ParameterVersionName.of(
+                "my-project",
+                "global",
+                "parameterName",
+                "parameterVersion"
+            )
+        )
+        val parameter = parameterVersion.payload.data.toStringUtf8()
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">import com.google.cloud.parametermanager.v1.ParameterManagerClient
+import com.google.cloud.parametermanager.v1.ParameterVersion
+import com.google.cloud.parametermanager.v1.ParameterVersionName
+import io.micronaut.context.event.StartupEvent
+import io.micronaut.runtime.event.annotation.EventListener
+
+class GoogleClientExample {
+
+    private final ParameterManagerClient client
+
+    GoogleClientExample(ParameterManagerClient client) { // <b class="conum">(1)</b>
+        this.client = client
+    }
+
+    @EventListener
+    void onStartup(StartupEvent event) {
+        ParameterVersion parameterVersion = client.getParameterVersion(ParameterVersionName.of("my-project", "global", "parameterName", "parameterVersion"))
+        String parameter = parameterVersion.getPayload().getData().toStringUtf8()
+    }
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Injects ParameterManagerClient</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_using_regional_endpoints">Using Regional Endpoints</h4>
+<div class="paragraph">
+<p>To access regional parameters using the Google Java client, the same ParameterManagerClient bean can be used.
+To enable regional endpoints for ParameterManagerClient, you must set <code>gcp.parameter-manager.location</code> to one of the
+<a href="https://docs.cloud.google.com/secret-manager/docs/locations#parameter_manager_locations">available locations</a>.</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">import com.google.cloud.parametermanager.v1.ParameterManagerClient;
+import com.google.cloud.parametermanager.v1.ParameterVersion;
+import com.google.cloud.parametermanager.v1.ParameterVersionName;
+import io.micronaut.context.event.StartupEvent;
+import io.micronaut.runtime.event.annotation.EventListener;
+
+public final class GoogleLocationClientExample {
+
+    private final ParameterManagerClient client;
+
+    public GoogleLocationClientExample(ParameterManagerClient client) { // <b class="conum">(1)</b>
+        this.client = client;
+    }
+
+    @EventListener
+    public void onStartup(StartupEvent event) {
+        ParameterVersion parameterVersion = client.getParameterVersion(ParameterVersionName.of("my-project", "us-east1", "parameterName", "parameterVersion"));
+        String parameter = parameterVersion.getPayload().getData().toStringUtf8();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">import com.google.cloud.parametermanager.v1.ParameterManagerClient
+import com.google.cloud.parametermanager.v1.ParameterVersionName
+import io.micronaut.context.event.StartupEvent
+import io.micronaut.runtime.event.annotation.EventListener
+
+class GoogleLocationClientExample(private val client: ParameterManagerClient) { // <b class="conum">(1)</b>
+    @EventListener
+    fun onStartup(event: StartupEvent) {
+        val parameterVersion = client.getParameterVersion(
+            ParameterVersionName.of(
+                "my-project",
+                "us-east1",
+                "parameterName",
+                "parameterVersion"
+            )
+        )
+        val parameter = parameterVersion.payload.data.toStringUtf8()
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">import com.google.cloud.parametermanager.v1.ParameterManagerClient
+import com.google.cloud.parametermanager.v1.ParameterVersion
+import com.google.cloud.parametermanager.v1.ParameterVersionName
+import io.micronaut.context.event.StartupEvent
+import io.micronaut.runtime.event.annotation.EventListener
+
+class GoogleLocationClientExample {
+
+    private final ParameterManagerClient client
+
+    GoogleLocationClientExample(ParameterManagerClient client) { // <b class="conum">(1)</b>
+        this.client = client
+    }
+
+    @EventListener
+    void onStartup(StartupEvent event) {
+        ParameterVersion parameterVersion = client.getParameterVersion(ParameterVersionName.of("my-project", "us-east1", "parameterName", "parameterVersion"))
+        String parameter = parameterVersion.getPayload().getData().toStringUtf8()
+    }
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Injects ParameterManagerClient</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_micronaut_parameter_manager_client">Micronaut Parameter Manager Client</h3>
+<div class="paragraph">
+<p>If you prefer not to work directly with Google gRPC-based libraries, Micronaut provides a higher-level wrapper client:
+<a href="../api/io/micronaut/gcp/parametermanager/client/ParameterManagerAccessClient.html">ParameterManagerAccessClient</a>.
+This client offers a reactive API and is used internally by the framework.</p>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">import io.micronaut.context.event.StartupEvent;
+import io.micronaut.gcp.parametermanager.client.ParameterManagerAccessClient;
+import io.micronaut.gcp.parametermanager.client.VersionedParameter;
+import io.micronaut.runtime.event.annotation.EventListener;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+public final class ClientExample {
+
+    private final ParameterManagerAccessClient client;
+
+    public ClientExample(ParameterManagerAccessClient client) {
+        this.client = client;
+    }
+
+    @EventListener
+    public void onStartup(StartupEvent event) {
+        Mono&lt;VersionedParameter&gt; parameter = Mono.from(client.getParameter("parameterName", "parameterVersion")); // <b class="conum">(1)</b>
+        Mono&lt;VersionedParameter&gt; otherProjectParameter = Mono.from(client.getParameter("parameterName", "v1", "other-project-id")); // <b class="conum">(2)</b>
+        Mono&lt;VersionedParameter&gt; renderedParameter = Mono.from(client.getRenderedParameter("parameterName", "parameterVersion")); // <b class="conum">(3)</b>
+        Mono&lt;VersionedParameter&gt; otherProjectRenderedParameter = Mono.from(client.getRenderedParameter("parameterName", "v1", "other-project-id")); // <b class="conum">(4)</b>
+        // Nothing is fetched until the publishers are subscribed to
+        Flux.merge(parameter, otherProjectParameter, renderedParameter, otherProjectRenderedParameter)
+            .subscribe(versionedParameter -&gt; System.out.println("Loaded " + versionedParameter.getName()));
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">import io.micronaut.context.event.StartupEvent
+import io.micronaut.gcp.parametermanager.client.ParameterManagerAccessClient
+import io.micronaut.runtime.event.annotation.EventListener
+import reactor.core.publisher.Flux
+
+class ClientExample(private val client: ParameterManagerAccessClient) {
+    @EventListener
+    fun onStartup(event: StartupEvent) {
+        val parameter = client.getParameter("parameterName", "parameterVersion") // <b class="conum">(1)</b>
+        val otherProjectParameter = client.getParameter("parameterName", "v1", "other-project-id") // <b class="conum">(2)</b>
+        val renderedParameter = client.getRenderedParameter("parameterName", "parameterVersion") // <b class="conum">(3)</b>
+        val otherProjectRenderedParameter = client.getRenderedParameter("parameterName", "v1", "other-project-id") // <b class="conum">(4)</b>
+        // Nothing is fetched until the publishers are subscribed to
+        Flux.merge(parameter, otherProjectParameter, renderedParameter, otherProjectRenderedParameter)
+            .subscribe { println("Loaded ${it.name}") }
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">import io.micronaut.context.event.StartupEvent
+import io.micronaut.gcp.parametermanager.client.ParameterManagerAccessClient
+import io.micronaut.gcp.parametermanager.client.VersionedParameter
+import io.micronaut.runtime.event.annotation.EventListener
+import reactor.core.publisher.Flux
+import reactor.core.publisher.Mono
+
+class ClientExample {
+
+    private final ParameterManagerAccessClient client
+
+    ClientExample(ParameterManagerAccessClient client) {
+        this.client = client
+    }
+
+    @EventListener
+    void onStartup(StartupEvent event) {
+        Mono&lt;VersionedParameter&gt; parameter = client.getParameter("parameterName", "parameterVersion") // <b class="conum">(1)</b>
+        Mono&lt;VersionedParameter&gt; otherProjectParameter = client.getParameter("parameterName", "v1", "other-project-id") // <b class="conum">(2)</b>
+        Mono&lt;VersionedParameter&gt; renderedParameter = client.getRenderedParameter("parameterName", "parameterVersion") // <b class="conum">(3)</b>
+        Mono&lt;VersionedParameter&gt; otherProjectRenderedParameter = client.getRenderedParameter("parameterName", "v1", "other-project-id") // <b class="conum">(4)</b>
+        // Nothing is fetched until the publishers are subscribed to
+        Flux.merge(parameter, otherProjectParameter, renderedParameter, otherProjectRenderedParameter)
+            .subscribe { VersionedParameter versionedParameter -&gt; println "Loaded ${versionedParameter.name}" }
+    }
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Uses the current project from GoogleCloudCredentials to retrieve parameter version details</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Uses an explicitly provided project to retrieve parameter version details</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>Uses the current project from GoogleCloudCredentials to render a parameter version</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="4"></i><b>4</b></td>
+<td>Uses an explicitly provided project to render a parameter version</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_using_regional_parameters_with_the_wrapper_client">Using Regional Parameters with the Wrapper Client</h4>
+<div class="paragraph">
+<p>To access regional parameters with ParameterManagerAccessClient, you must set <code>gcp.parameter-manager.location</code> to one
+of the <a href="https://docs.cloud.google.com/secret-manager/docs/locations#parameter_manager_locations">available locations</a>.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Although client libraries can be used at any point during application runtime, it is recommended to load parameters
+only once during application startup. This minimizes latency from remote calls and helps reduce costs associated with
+parameter retrieval.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<h1 id="cloudStorage"><a class="anchor" href="#cloudStorage"></a>12 Google Cloud Storage Support</h1>
+
+<div class='contribute-btn'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/cloudStorage.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -7307,10 +7916,10 @@ See the guide for <a href="https://guides.micronaut.io/latest/micronaut-object-s
 </table>
 </div>
 
-<h1 id="gcpGuides"><a class="anchor" href="#gcpGuides"></a>12 Guides</h1>
+<h1 id="gcpGuides"><a class="anchor" href="#gcpGuides"></a>13 Guides</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/gcpGuides.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/gcpGuides.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -7327,10 +7936,10 @@ See the guide for <a href="https://guides.micronaut.io/latest/micronaut-object-s
 </ul>
 </div>
 
-<h1 id="breaks"><a class="anchor" href="#breaks"></a>13 Breaking Changes</h1>
+<h1 id="breaks"><a class="anchor" href="#breaks"></a>14 Breaking Changes</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/breaks.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/breaks.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
@@ -7363,10 +7972,10 @@ It was used internally by the framework and is no longer needed.</p>
 </div>
 </div>
 
-<h1 id="repository"><a class="anchor" href="#repository"></a>14 Repository</h1>
+<h1 id="repository"><a class="anchor" href="#repository"></a>15 Repository</h1>
 
 <div class='contribute-btn'>
-    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.2.x/src/main/docs/guide/repository.adoc"'>
+    <button type='button' class='btn btn-default' onclick='window.location.href="https://github.com/micronaut-projects/micronaut-gcp/edit/6.3.x/src/main/docs/guide/repository.adoc"'>
         <i class='fa fa-pencil-square-o'></i> Improve this doc
     </button>
 </div>
